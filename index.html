@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KubeMaster Pro — Learn Kubernetes</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   THEME VARIABLES
+══════════════════════════════════════════════ */
+:root {
+  --bg:#070c16;--bg2:#0c1422;--bg3:#111d30;
+  --sur:#141f33;--sur2:#1a2840;--sur3:#1f3050;
+  --bdr:rgba(80,160,255,0.12);--bdr2:rgba(80,160,255,0.25);
+  --blue:#5aaaff;--blue2:#89c4ff;--cyan:#2de0d0;
+  --green:#36d988;--amber:#fbbe38;--red:#f87171;
+  --purple:#b08fff;--pink:#f472b6;--orange:#fb923c;
+  --txt:#ddeeff;--txt2:#7a9abf;--txt3:#3d5570;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:14px;--fsz:16px;
+}
+[data-theme="light"]{
+  --bg:#f0f4ff;--bg2:#e8eef8;--bg3:#dde6f5;
+  --sur:#ffffff;--sur2:#edf2ff;--sur3:#dde8ff;
+  --bdr:rgba(60,100,200,0.15);--bdr2:rgba(60,100,200,0.3);
+  --txt:#1a2540;--txt2:#3a5080;--txt3:#8aabcc;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--fsz)}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);line-height:1.7;overflow-x:hidden;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--sur2);border-radius:3px}
+
+/* ══════════════════════════════════════════════
+   STARS (dark mode only)
+══════════════════════════════════════════════ */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.s{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d) ease-in-out infinite var(--dl)}
+[data-theme="light"] #stars{display:none}
+@keyframes tw{0%,100%{opacity:.08;transform:scale(1)}50%{opacity:var(--op);transform:scale(1.6)}}
+
+/* ══════════════════════════════════════════════
+   TOP BAR (XP + streak + controls)
+══════════════════════════════════════════════ */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:56px;padding:0 1.2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(7,12,22,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr)}
+[data-theme="light"] #topbar{background:rgba(240,244,255,.95)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;color:var(--blue);cursor:pointer;flex-shrink:0}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.topbar-center{display:flex;align-items:center;gap:10px;flex:1;justify-content:center}
+.xp-bar-wrap{display:flex;align-items:center;gap:7px;background:var(--sur);border:1px solid var(--bdr);border-radius:100px;padding:4px 12px}
+.xp-level{font-size:.72rem;font-weight:700;color:var(--amber);white-space:nowrap}
+.xp-track{width:90px;height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--orange));border-radius:3px;transition:width .5s ease}
+.xp-pts{font-size:.7rem;color:var(--txt2);white-space:nowrap}
+.streak-badge{display:flex;align-items:center;gap:5px;background:var(--sur);border:1px solid var(--bdr);border-radius:100px;padding:4px 10px;font-size:.75rem;font-weight:600;color:var(--orange)}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{width:34px;height:34px;border-radius:8px;background:var(--sur);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:all .2s;color:var(--txt2)}
+.icon-btn:hover{border-color:var(--bdr2);color:var(--blue)}
+.search-wrap{position:relative}
+.search-inp{width:200px;background:var(--sur);border:1px solid var(--bdr);border-radius:100px;padding:6px 14px 6px 32px;color:var(--txt);font-size:.8rem;font-family:var(--font);outline:none;transition:all .2s}
+.search-inp:focus{border-color:var(--blue);width:260px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:.8rem;pointer-events:none}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--sur);border:1px solid var(--bdr2);border-radius:12px;max-height:300px;overflow-y:auto;z-index:200;display:none;box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.search-results.show{display:block}
+.sr-item{padding:10px 14px;cursor:pointer;font-size:.85rem;border-bottom:1px solid var(--bdr);transition:background .15s;display:flex;align-items:center;gap:8px}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover{background:var(--sur2)}
+.sr-tag{font-size:.65rem;padding:2px 7px;border-radius:100px;font-weight:600}
+@media(max-width:768px){.topbar-center{display:none}.search-inp{width:130px}}
+
+/* ══════════════════════════════════════════════
+   SIDEBAR TOC
+══════════════════════════════════════════════ */
+#sidebar{position:fixed;left:0;top:56px;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--bdr);padding:1rem .8rem;overflow-y:auto;z-index:500;transform:translateX(-100%);transition:transform .3s ease}
+#sidebar.open{transform:translateX(0)}
+.toc-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3);font-weight:600;margin-bottom:.8rem;padding:0 .4rem}
+.toc-item{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;font-size:.83rem;color:var(--txt2);cursor:pointer;transition:all .18s;margin-bottom:2px}
+.toc-item:hover,.toc-item.active{background:var(--sur);color:var(--blue)}
+.toc-item .dot{width:6px;height:6px;border-radius:50%;background:var(--bdr2);flex-shrink:0;transition:background .2s}
+.toc-item.active .dot{background:var(--blue)}
+#sidebar-toggle{position:fixed;left:0;top:50%;transform:translateY(-50%);width:20px;height:48px;background:var(--sur2);border:1px solid var(--bdr);border-left:none;border-radius:0 8px 8px 0;cursor:pointer;z-index:501;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:.7rem;transition:all .2s}
+#sidebar-toggle:hover{color:var(--blue)}
+
+/* ══════════════════════════════════════════════
+   MAIN LAYOUT
+══════════════════════════════════════════════ */
+#app{padding-top:56px;transition:margin-left .3s}
+#app.sidebar-open{margin-left:220px}
+@media(max-width:768px){#app.sidebar-open{margin-left:0}}
+
+/* ══════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════ */
+.hero{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:4rem 1.5rem;position:relative;overflow:hidden;text-align:center}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--bdr) 1px,transparent 1px),linear-gradient(90deg,var(--bdr) 1px,transparent 1px);background-size:55px 55px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%)}
+.hero-inner{position:relative;z-index:1;max-width:880px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:5px 15px;background:rgba(90,170,255,.1);border:1px solid rgba(90,170,255,.28);border-radius:100px;font-size:.78rem;color:var(--blue2);margin-bottom:1.8rem;animation:fup .6s ease both}
+.hero-h1{font-size:clamp(2rem,5vw,4.4rem);font-weight:700;line-height:1.1;margin-bottom:1.2rem;animation:fup .6s .1s ease both}
+.grad{background:linear-gradient(135deg,var(--blue),var(--cyan) 50%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;color:var(--txt2);max-width:580px;margin:0 auto 2rem;animation:fup .6s .2s ease both}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:fup .6s .3s ease both}
+.btn-p{padding:12px 26px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;border-radius:11px;color:#fff;font-weight:600;font-size:.92rem;cursor:pointer;font-family:var(--font);transition:all .25s}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(90,170,255,.4)}
+.btn-s{padding:12px 26px;background:transparent;border:1px solid var(--bdr2);border-radius:11px;color:var(--txt);font-weight:500;font-size:.92rem;cursor:pointer;font-family:var(--font);transition:all .25s}
+.btn-s:hover{border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.05)}
+.hero-stats{display:flex;gap:2rem;justify-content:center;margin-top:3rem;flex-wrap:wrap;animation:fup .6s .4s ease both}
+.stat-n{font-size:1.8rem;font-weight:700;color:var(--blue)}
+.stat-l{font-size:.72rem;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em}
+
+/* Cluster visual */
+.cluster{width:240px;height:240px;position:relative;margin:2rem auto 0;animation:fup .6s .5s ease both}
+.ring{position:absolute;border-radius:50%;border:1px dashed;animation:spin var(--sp,20s) linear infinite var(--rv,normal)}
+.r1{inset:0;border-color:rgba(90,170,255,.18)}
+.r2{inset:16px;border-color:rgba(45,224,208,.13);--sp:28s;--rv:reverse}
+.r3{inset:38px;border-color:rgba(176,143,255,.18);--sp:22s}
+.cp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,rgba(90,170,255,.18),rgba(45,224,208,.18));border:1.5px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.5rem;color:var(--blue);font-weight:600;text-align:center;animation:glow-cp 3s ease-in-out infinite}
+@keyframes glow-cp{0%,100%{box-shadow:0 0 16px rgba(90,170,255,.2)}50%{box-shadow:0 0 36px rgba(90,170,255,.5)}}
+.orb{position:absolute;width:38px;height:38px;border-radius:8px;background:rgba(90,170,255,.06);border:1px solid rgba(90,170,255,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.45rem;color:var(--blue2);gap:2px}
+.pdot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--green);animation:pp var(--pd,2s) ease-in-out infinite}
+@keyframes pp{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(1.6);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes sup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════════ */
+.sec{padding:64px 1.5rem;max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.sec-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);font-weight:600;margin-bottom:.5rem}
+.sec-h{font-size:clamp(1.5rem,2.8vw,2.3rem);font-weight:700;margin-bottom:.7rem;line-height:1.2}
+.sec-sub{font-size:.95rem;color:var(--txt2);max-width:580px;margin-bottom:2rem}
+.divider{height:1px;background:var(--bdr);position:relative;z-index:1;max-width:1180px;margin:0 auto}
+
+/* ══════════════════════════════════════════════
+   FILTER BAR
+══════════════════════════════════════════════ */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.filter-btn{padding:6px 14px;border-radius:100px;font-size:.78rem;font-weight:500;border:1px solid var(--bdr);background:var(--sur);color:var(--txt2);cursor:pointer;font-family:var(--font);transition:all .2s}
+.filter-btn:hover,.filter-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.08)}
+.filter-btn.f-b.on{border-color:var(--green);color:var(--green);background:rgba(54,217,136,.08)}
+.filter-btn.f-i.on{border-color:var(--amber);color:var(--amber);background:rgba(251,190,56,.08)}
+.filter-btn.f-a.on{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.08)}
+.topic-count{font-size:.78rem;color:var(--txt3);margin-left:auto}
+
+/* ══════════════════════════════════════════════
+   TOPIC GRID
+══════════════════════════════════════════════ */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.tc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--radius);padding:1.2rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.tc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(90,170,255,.07),transparent);opacity:0;transition:opacity .25s}
+.tc:hover{border-color:var(--bdr2);transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.tc:hover::before{opacity:1}
+.tc.hidden{display:none}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.7rem}
+.tc-icon{font-size:1.6rem}
+.tc-actions{display:flex;gap:4px;opacity:0;transition:opacity .2s}
+.tc:hover .tc-actions{opacity:1}
+.tc-action{width:26px;height:26px;border-radius:6px;background:var(--sur2);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:.75rem;cursor:pointer;transition:all .15s}
+.tc-action:hover{border-color:var(--blue);color:var(--blue)}
+.tc-action.bookmarked{color:var(--amber);border-color:var(--amber)}
+.tc-name{font-size:.95rem;font-weight:600;margin-bottom:.35rem}
+.tc-desc{font-size:.82rem;color:var(--txt2);line-height:1.6}
+.tc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem}
+.tag{display:inline-block;padding:2px 8px;border-radius:100px;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tag-b{background:rgba(54,217,136,.13);color:var(--green);border:1px solid rgba(54,217,136,.28)}
+.tag-i{background:rgba(251,190,56,.13);color:var(--amber);border:1px solid rgba(251,190,56,.28)}
+.tag-a{background:rgba(248,113,113,.13);color:var(--red);border:1px solid rgba(248,113,113,.28)}
+.read-time{font-size:.68rem;color:var(--txt3)}
+.completed-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:.65rem;display:none;align-items:center;justify-content:center}
+.tc.completed .completed-check{display:flex}
+
+/* ══════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════ */
+.tab-bar{display:flex;gap:3px;background:var(--bg2);border-radius:11px;padding:4px;margin-bottom:1.6rem;overflow-x:auto;scrollbar-width:none}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{padding:6px 14px;border-radius:8px;font-size:.82rem;font-weight:500;color:var(--txt2);cursor:pointer;white-space:nowrap;transition:all .2s;border:none;background:none;font-family:var(--font)}
+.tab.on{background:var(--sur2);color:var(--txt)}
+.tp{display:none}.tp.on{display:block;animation:fi .25s ease}
+
+/* ══════════════════════════════════════════════
+   CODE BLOCKS
+══════════════════════════════════════════════ */
+.cb{background:var(--bg);border:1px solid var(--bdr);border-radius:11px;padding:1rem 1rem 2rem;margin:.9rem 0;overflow-x:auto;position:relative}
+.cb pre{font-family:var(--mono);font-size:.8rem;line-height:1.85;white-space:pre}
+.cl{position:absolute;top:.65rem;right:.75rem;font-size:.62rem;color:var(--txt3);font-family:var(--mono);text-transform:uppercase}
+.cb-btns{position:absolute;bottom:.55rem;right:.55rem;display:flex;gap:5px}
+.cpbtn,.explbtn{padding:3px 10px;border-radius:5px;font-size:.68rem;cursor:pointer;font-family:var(--font);transition:all .18s}
+.cpbtn{background:var(--sur);border:1px solid var(--bdr);color:var(--txt3)}
+.cpbtn:hover{border-color:var(--bdr2);color:var(--txt)}
+.explbtn{background:rgba(90,170,255,.12);border:1px solid rgba(90,170,255,.25);color:var(--blue2)}
+.explbtn:hover{background:rgba(90,170,255,.2)}
+.ck{color:var(--blue2)}.cv{color:var(--green)}.cs{color:var(--amber)}.cmt{color:var(--txt3)}.kw{color:var(--purple)}
+
+/* ══════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════ */
+#ov{position:fixed;inset:0;background:rgba(7,12,22,.92);backdrop-filter:blur(12px);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+#ov.on{display:flex}
+#modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;max-width:860px;width:100%;padding:2rem;position:relative;margin:auto;animation:sup .28s ease}
+.mcls{position:absolute;top:1.1rem;right:1.1rem;width:32px;height:32px;border-radius:50%;background:var(--sur);border:1px solid var(--bdr);color:var(--txt2);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mcls:hover{background:var(--sur2);color:var(--txt)}
+.mtag{display:inline-block;padding:3px 11px;border-radius:100px;font-size:.7rem;font-weight:600;margin-bottom:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.mtit{font-size:1.55rem;font-weight:700;margin-bottom:.35rem}
+.msub{color:var(--txt2);margin-bottom:1.6rem;font-size:.92rem}
+.modal-xp{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;color:var(--amber);background:rgba(251,190,56,.1);border:1px solid rgba(251,190,56,.25);border-radius:100px;padding:3px 10px;margin-bottom:1rem;margin-left:8px}
+.mark-done-btn{padding:8px 18px;background:rgba(54,217,136,.15);border:1px solid rgba(54,217,136,.3);border-radius:9px;color:var(--green);font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .2s;margin-top:1.5rem}
+.mark-done-btn:hover{background:rgba(54,217,136,.25)}
+.mark-done-btn.done{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* ══════════════════════════════════════════════
+   CONTENT COMPONENTS
+══════════════════════════════════════════════ */
+.cs-sec{margin-bottom:1.4rem}
+.cs-sec h3{font-size:1rem;font-weight:600;color:var(--blue2);margin-bottom:.55rem;display:flex;align-items:center;gap:6px}
+.cs-sec p{color:var(--txt2);line-height:1.8;margin-bottom:.8rem;font-size:.92rem}
+.cs-sec ul{list-style:none;padding:0}
+.cs-sec li{padding:3px 0 3px 1.3rem;color:var(--txt2);position:relative;line-height:1.7;font-size:.9rem}
+.cs-sec li::before{content:'▶';position:absolute;left:0;font-size:.52rem;color:var(--cyan);top:9px}
+.hbox{background:rgba(90,170,255,.07);border:1px solid rgba(90,170,255,.18);border-radius:10px;padding:1rem 1.2rem;margin:.8rem 0}
+.hbox p{color:var(--txt2);margin:0;font-size:.9rem}
+.ff{background:linear-gradient(135deg,rgba(176,143,255,.1),rgba(90,170,255,.07));border:1px solid rgba(176,143,255,.22);border-radius:11px;padding:1rem 1.2rem;margin:1.2rem 0;display:flex;align-items:flex-start;gap:9px}
+.ff-i{font-size:1.3rem;flex-shrink:0}
+.ff-t{font-size:.87rem;color:var(--txt2);line-height:1.7}
+.ff-t strong{color:var(--purple)}
+.ic{font-family:var(--mono);font-size:.82em;background:var(--bg);border:1px solid var(--bdr);padding:1px 6px;border-radius:4px;color:var(--cyan)}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:1rem;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;margin:.8rem 0}
+.fbox{padding:6px 12px;border-radius:8px;font-size:.78rem;font-weight:500;border:1px solid;white-space:nowrap}
+.farr{color:var(--txt3);font-size:1rem}
+.arch{background:var(--bg);border:1px solid var(--bdr);border-radius:13px;padding:1.1rem;margin:1.2rem 0;overflow-x:auto}
+.arch svg{display:block;max-width:100%}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.dgrid{grid-template-columns:1fr}}
+.dc{background:var(--sur);border:1px solid var(--bdr);border-radius:13px;padding:1.2rem;cursor:pointer;transition:all .22s}
+.dc:hover{border-color:var(--bdr2);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.dc-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.8rem}
+.dc-n{font-size:.92rem;font-weight:600;margin-bottom:.3rem}
+.dc-d{font-size:.8rem;color:var(--txt2);line-height:1.6}
+
+/* ══════════════════════════════════════════════
+   QUIZ
+══════════════════════════════════════════════ */
+.quiz-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--radius);padding:1.6rem}
+.qhdr{display:flex;align-items:center;gap:10px;margin-bottom:1.2rem}
+.qprog{height:4px;background:var(--bg);border-radius:2px;flex:1;overflow:hidden}
+.qfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px;transition:width .4s ease}
+.qq{font-size:1rem;font-weight:500;margin-bottom:1.2rem}
+.qopts{display:grid;gap:7px}
+.qopt{padding:10px 14px;background:var(--bg);border:1px solid var(--bdr);border-radius:9px;cursor:pointer;font-size:.88rem;color:var(--txt2);transition:all .18s;text-align:left;width:100%;font-family:var(--font)}
+.qopt:hover:not(:disabled){border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.05)}
+.qopt.correct{background:rgba(54,217,136,.1);border-color:var(--green);color:var(--green)}
+.qopt.wrong{background:rgba(248,113,113,.1);border-color:var(--red);color:var(--red)}
+.qfb{padding:9px 13px;border-radius:8px;margin-top:.8rem;font-size:.85rem;display:none}
+.qfb.on{display:block}
+.qfb.ok{background:rgba(54,217,136,.08);border:1px solid rgba(54,217,136,.25);color:var(--green)}
+.qfb.ng{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--red)}
+.qnxt{margin-top:.8rem;padding:8px 20px;background:var(--blue);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-family:var(--font);font-size:.85rem;display:none}
+.qnxt.on{display:inline-flex;align-items:center;gap:5px}
+.timer-ring{width:48px;height:48px;flex-shrink:0}
+.timer-ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.timer-track{stroke:var(--sur2)}
+.timer-fill{stroke:var(--blue);transform-origin:center;transform:rotate(-90deg);transition:stroke-dashoffset .95s linear;stroke-dasharray:126}
+.timer-txt{font-size:.75rem;font-weight:700;color:var(--blue);text-anchor:middle;dominant-baseline:middle}
+
+/* ══════════════════════════════════════════════
+   ACHIEVEMENTS
+══════════════════════════════════════════════ */
+.badges-grid{display:flex;flex-wrap:wrap;gap:.8rem}
+.badge-card{width:90px;text-align:center;padding:.8rem .5rem;background:var(--sur);border:1px solid var(--bdr);border-radius:12px;transition:all .2s;cursor:default}
+.badge-card.earned{border-color:var(--amber);background:rgba(251,190,56,.08)}
+.badge-card.locked{opacity:.4;filter:grayscale(1)}
+.badge-icon{font-size:1.8rem;margin-bottom:.35rem}
+.badge-name{font-size:.68rem;font-weight:600;color:var(--txt2);line-height:1.3}
+.badge-card.earned .badge-name{color:var(--amber)}
+.badge-toast{position:fixed;bottom:80px;right:20px;background:linear-gradient(135deg,var(--amber),var(--orange));color:#000;padding:12px 18px;border-radius:12px;font-size:.88rem;font-weight:600;z-index:3000;animation:toastIn .4s ease;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+@keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ══════════════════════════════════════════════
+   SCENARIOS
+══════════════════════════════════════════════ */
+.scen-list{display:flex;flex-direction:column;gap:.8rem}
+.scen{background:var(--sur);border:1px solid var(--bdr);border-left:3px solid var(--blue);border-radius:12px;padding:1.2rem;cursor:pointer;transition:all .2s}
+.scen:hover{background:var(--sur2);border-left-color:var(--cyan)}
+.scen-t{font-weight:600;margin-bottom:.2rem;display:flex;align-items:center;justify-content:space-between}
+.scen-d{font-size:.85rem;color:var(--txt2)}
+.scen-meta{display:flex;gap:8px;margin-top:.6rem}
+.scen-tag{font-size:.65rem;padding:2px 8px;border-radius:100px;background:var(--sur2);color:var(--txt2);border:1px solid var(--bdr)}
+
+/* ══════════════════════════════════════════════
+   CHEAT SHEET
+══════════════════════════════════════════════ */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
+.cc{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:1rem}
+.cc-cat{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);margin-bottom:.65rem;font-weight:600}
+.cmd{font-family:var(--mono);font-size:.76rem;color:var(--green);background:var(--bg);padding:5px 9px;border-radius:5px;margin:3px 0;display:block;cursor:pointer;transition:background .15s}
+.cmd:hover{background:var(--bg2)}
+.cdesc{font-size:.74rem;color:var(--txt3);padding:0 4px;margin-bottom:7px}
+
+/* ══════════════════════════════════════════════
+   LEARNING PATH
+══════════════════════════════════════════════ */
+.path-wrap{position:relative;padding-bottom:1.2rem}
+.path-line{position:absolute;left:22px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--cyan),var(--purple));opacity:.3}
+.pi{display:flex;gap:1.2rem;margin-bottom:1.2rem;position:relative}
+.pdot2{width:44px;height:44px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;position:relative;z-index:1;background:var(--bg)}
+.pdot2.done{border-color:var(--green);color:var(--green);background:rgba(54,217,136,.1)}
+.pdot2.cur{border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.1);animation:pcur 2s ease-in-out infinite}
+.pdot2.lck{border-color:var(--txt3);color:var(--txt3)}
+@keyframes pcur{0%,100%{box-shadow:0 0 0 0 rgba(90,170,255,.4)}50%{box-shadow:0 0 0 7px rgba(90,170,255,0)}}
+.pc{padding-top:9px}
+.pw{font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);margin-bottom:.2rem}
+.pt{font-weight:600;margin-bottom:.2rem;font-size:.92rem}
+.ptop{font-size:.8rem;color:var(--txt2)}
+
+/* ══════════════════════════════════════════════
+   AI TUTOR
+══════════════════════════════════════════════ */
+.ai-box{background:var(--sur);border:1px solid var(--bdr2);border-radius:18px;padding:1.8rem}
+.ai-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1.2rem}
+.ai-av{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.ai-tit{font-size:1.1rem;font-weight:700}
+.ai-sub{font-size:.78rem;color:var(--txt2)}
+.on-dot{width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;animation:pp 2s infinite;margin-right:4px}
+.ai-modes{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.ai-mode{padding:6px 13px;border-radius:100px;font-size:.76rem;font-weight:600;cursor:pointer;border:1px solid var(--bdr);background:var(--bg);color:var(--txt2);font-family:var(--font);transition:all .2s}
+.ai-mode.on{border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.08)}
+.chat{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;min-height:260px;max-height:400px;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:9px;margin-bottom:.8rem;scroll-behavior:smooth}
+.msg{display:flex;align-items:flex-start;gap:7px;animation:fup .22s ease}
+.mu{justify-content:flex-end}
+.bub{padding:8px 13px;border-radius:12px;font-size:.86rem;max-width:84%;line-height:1.65}
+.bub-u{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-radius:12px 12px 3px 12px}
+.bub-ai{background:var(--sur);border:1px solid var(--bdr);color:var(--txt);border-radius:12px 12px 12px 3px}
+.av-sm{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0}
+.typ{display:flex;gap:4px;align-items:center}
+.typ span{width:5px;height:5px;border-radius:50%;background:var(--txt3);animation:bnc .7s ease-in-out infinite}
+.typ span:nth-child(2){animation-delay:.12s}
+.typ span:nth-child(3){animation-delay:.24s}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.8rem}
+.sg{padding:5px 12px;background:var(--bg);border:1px solid var(--bdr);border-radius:100px;color:var(--txt2);font-size:.75rem;cursor:pointer;font-family:var(--font);transition:all .18s}
+.sg:hover{border-color:var(--blue);color:var(--blue)}
+.ai-row{display:flex;gap:7px;align-items:center}
+.ai-inp{flex:1;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:10px 14px;color:var(--txt);font-size:.88rem;font-family:var(--font);outline:none;transition:border-color .2s}
+.ai-inp:focus{border-color:var(--blue)}
+.ai-inp::placeholder{color:var(--txt3)}
+.ai-btn{padding:10px 16px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;font-family:var(--font);font-size:.85rem;transition:all .2s;white-space:nowrap}
+.ai-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(90,170,255,.4)}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.mic-btn{width:38px;height:38px;border-radius:10px;background:var(--sur);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .2s;color:var(--txt2)}
+.mic-btn:hover{border-color:var(--red);color:var(--red)}
+.mic-btn.recording{border-color:var(--red);color:var(--red);animation:pulse-mic 1s ease-in-out infinite}
+@keyframes pulse-mic{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.4)}50%{box-shadow:0 0 0 8px rgba(248,113,113,0)}}
+.bub-ai strong{color:var(--blue2)}
+.bub-ai .r-code{font-family:var(--mono);font-size:.76rem;background:var(--bg);border:1px solid var(--bdr);padding:7px 9px;border-radius:6px;margin:5px 0;display:block;white-space:pre-wrap;overflow-x:auto;line-height:1.7}
+.bub-ai .r-h3{font-weight:600;color:var(--blue2);margin:6px 0 2px;font-size:.88rem}
+.bub-ai .r-ic{font-family:var(--mono);font-size:.8em;background:rgba(90,170,255,.1);border:1px solid rgba(90,170,255,.2);padding:1px 5px;border-radius:3px;color:var(--cyan)}
+
+/* ══════════════════════════════════════════════
+   YAML VALIDATOR
+══════════════════════════════════════════════ */
+.yaml-area{width:100%;min-height:200px;background:var(--bg);border:1px solid var(--bdr);border-radius:11px;padding:1rem;color:var(--txt);font-family:var(--mono);font-size:.82rem;line-height:1.7;outline:none;resize:vertical;transition:border-color .2s}
+.yaml-area:focus{border-color:var(--blue)}
+.yaml-result{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;font-size:.85rem;display:none}
+.yaml-result.show{display:block}
+.yaml-result.ok{background:rgba(54,217,136,.08);border:1px solid rgba(54,217,136,.25);color:var(--green)}
+.yaml-result.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--red)}
+
+/* ══════════════════════════════════════════════
+   NETWORK VISUALIZER
+══════════════════════════════════════════════ */
+#net-viz{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;min-height:360px}
+#net-canvas{width:100%;height:340px}
+.viz-controls{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.viz-btn{padding:7px 14px;border-radius:8px;font-size:.8rem;font-weight:500;border:1px solid var(--bdr);background:var(--sur);color:var(--txt2);cursor:pointer;font-family:var(--font);transition:all .2s}
+.viz-btn:hover,.viz-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(90,170,255,.08)}
+.viz-btn.danger.on{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.08)}
+.viz-btn.success.on{border-color:var(--green);color:var(--green);background:rgba(54,217,136,.08)}
+
+/* ══════════════════════════════════════════════
+   GLOSSARY
+══════════════════════════════════════════════ */
+.glos-search{width:100%;padding:10px 16px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;color:var(--txt);font-size:.9rem;font-family:var(--font);outline:none;margin-bottom:1.2rem;transition:border-color .2s}
+.glos-search:focus{border-color:var(--blue)}
+.glos-alpha{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem}
+.alpha-btn{width:30px;height:30px;border-radius:6px;background:var(--sur);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.78rem;font-weight:600;color:var(--txt2);transition:all .18s}
+.alpha-btn:hover{border-color:var(--blue);color:var(--blue)}
+.glos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem}
+.glos-item{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:.9rem 1.1rem}
+.glos-term{font-weight:600;color:var(--blue2);margin-bottom:.3rem;font-size:.9rem}
+.glos-def{font-size:.82rem;color:var(--txt2);line-height:1.6}
+.glos-item.hidden{display:none}
+
+/* ══════════════════════════════════════════════
+   CHANGELOG
+══════════════════════════════════════════════ */
+.changelog-list{display:flex;flex-direction:column;gap:1rem}
+.cl-item{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.2rem}
+.cl-ver{display:inline-flex;align-items:center;gap:8px;margin-bottom:.6rem}
+.cl-badge{padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.cl-date{font-size:.75rem;color:var(--txt3)}
+.cl-features{list-style:none;padding:0}
+.cl-features li{font-size:.85rem;color:var(--txt2);padding:3px 0 3px 1.2rem;position:relative}
+.cl-features li::before{content:'→';position:absolute;left:0;color:var(--cyan);font-size:.75rem}
+
+/* ══════════════════════════════════════════════
+   LEADERBOARD
+══════════════════════════════════════════════ */
+.lb-table{width:100%;border-collapse:collapse}
+.lb-table th{text-align:left;padding:8px 12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--txt3);border-bottom:1px solid var(--bdr)}
+.lb-table td{padding:10px 12px;font-size:.88rem;border-bottom:1px solid var(--bdr)}
+.lb-table tr:last-child td{border-bottom:none}
+.lb-rank{font-weight:700;color:var(--txt2);width:40px}
+.lb-rank.gold{color:var(--amber)}
+.lb-rank.silver{color:#aaa}
+.lb-rank.bronze{color:#c87533}
+.lb-name{font-weight:500}
+.lb-score{color:var(--blue);font-weight:600}
+.lb-me{background:rgba(90,170,255,.07)}
+
+/* ══════════════════════════════════════════════
+   CKA EXAM PREP
+══════════════════════════════════════════════ */
+.exam-header{background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(251,190,56,.1));border:1px solid rgba(248,113,113,.25);border-radius:14px;padding:1.3rem 1.5rem;margin-bottom:1.5rem}
+.exam-title{font-size:1.1rem;font-weight:700;color:var(--red);margin-bottom:.3rem}
+.exam-sub{font-size:.85rem;color:var(--txt2)}
+.exam-domains{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;margin-bottom:1.5rem}
+.exam-domain{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:1rem}
+.ed-name{font-weight:600;font-size:.9rem;margin-bottom:.3rem}
+.ed-pct{font-size:.75rem;color:var(--txt3);margin-bottom:.6rem}
+.ed-bar{height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
+.ed-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px}
+
+/* ══════════════════════════════════════════════
+   COMPARE TOOL
+══════════════════════════════════════════════ */
+.compare-selects{display:flex;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.compare-select{flex:1;min-width:180px;padding:9px 14px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;color:var(--txt);font-family:var(--font);font-size:.88rem;outline:none;cursor:pointer}
+.compare-select:focus{border-color:var(--blue)}
+.compare-table{width:100%;border-collapse:collapse}
+.compare-table th{padding:10px 14px;text-align:left;background:var(--sur2);font-size:.8rem;font-weight:600;color:var(--blue2);border-bottom:1px solid var(--bdr)}
+.compare-table td{padding:10px 14px;font-size:.85rem;color:var(--txt2);border-bottom:1px solid var(--bdr);vertical-align:top}
+.compare-table tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.ct-feature{color:var(--txt);font-weight:500}
+.ct-yes{color:var(--green)}
+.ct-no{color:var(--red)}
+
+/* ══════════════════════════════════════════════
+   HANDS-ON LABS
+══════════════════════════════════════════════ */
+.lab-list{display:flex;flex-direction:column;gap:1rem}
+.lab{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.3rem;cursor:pointer;transition:all .2s;border-left:3px solid var(--cyan)}
+.lab:hover{background:var(--sur2)}
+.lab-t{font-weight:600;margin-bottom:.25rem;display:flex;align-items:center;gap:8px}
+.lab-d{font-size:.85rem;color:var(--txt2);margin-bottom:.6rem}
+.lab-meta{display:flex;gap:8px}
+.lab-tag{font-size:.65rem;padding:2px 8px;border-radius:100px;border:1px solid var(--bdr);color:var(--txt3)}
+
+/* ══════════════════════════════════════════════
+   CASE STUDIES
+══════════════════════════════════════════════ */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.case-card{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.3rem;cursor:pointer;transition:all .22s}
+.case-card:hover{border-color:var(--bdr2);transform:translateY(-2px)}
+.case-logo{font-size:2.2rem;margin-bottom:.8rem}
+.case-company{font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.case-desc{font-size:.82rem;color:var(--txt2);line-height:1.6}
+.case-stat{margin-top:.8rem;font-size:.8rem;color:var(--cyan);font-weight:600}
+
+/* ══════════════════════════════════════════════
+   MOBILE NAV
+══════════════════════════════════════════════ */
+#mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bdr);z-index:900;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+#mob-nav ul{display:flex;justify-content:space-around;list-style:none}
+#mob-nav li{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:all .18s;color:var(--txt3);font-size:.58rem;font-weight:600}
+#mob-nav li .mn-icon{font-size:1.1rem}
+#mob-nav li:hover,#mob-nav li.active{color:var(--blue)}
+@media(max-width:640px){#mob-nav{display:block}#app{padding-bottom:70px}}
+
+/* ══════════════════════════════════════════════
+   KEYBOARD SHORTCUT OVERLAY
+══════════════════════════════════════════════ */
+#shortcuts-overlay{position:fixed;inset:0;background:rgba(7,12,22,.92);z-index:3000;display:none;align-items:center;justify-content:center}
+#shortcuts-overlay.on{display:flex}
+.shortcuts-box{background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;padding:2rem;max-width:500px;width:90%}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.shortcut-row:last-child{border-bottom:none}
+kbd{background:var(--sur2);border:1px solid var(--bdr2);border-radius:5px;padding:3px 8px;font-size:.78rem;font-family:var(--mono);color:var(--txt)}
+.shortcut-desc{font-size:.85rem;color:var(--txt2)}
+
+/* ══════════════════════════════════════════════
+   FONT SIZE CONTROL
+══════════════════════════════════════════════ */
+.font-controls{display:flex;align-items:center;gap:6px}
+.font-btn{width:28px;height:28px;border-radius:6px;background:var(--sur);border:1px solid var(--bdr);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;color:var(--txt2);transition:all .18s;font-family:var(--font)}
+.font-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ══════════════════════════════════════════════
+   MISC
+══════════════════════════════════════════════ */
+.score-end{text-align:center;padding:1.5rem}
+.score-big{font-size:2.4rem;font-weight:700;color:var(--amber)}
+.section-link{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--blue2);cursor:pointer;transition:color .18s}
+.section-link:hover{color:var(--blue)}
+.progress-ring-wrap{display:flex;align-items:center;gap:10px;padding:.8rem 1.2rem;background:var(--sur);border:1px solid var(--bdr);border-radius:12px;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR TOGGLE
+═══════════════════════════════════════════ -->
+<div id="sidebar-toggle" onclick="toggleSidebar()" title="Table of Contents">›</div>
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR TOC
+═══════════════════════════════════════════ -->
+<div id="sidebar">
+  <div class="toc-title">Contents</div>
+  <div id="toc-items"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOP BAR
+═══════════════════════════════════════════ -->
+<div id="topbar">
+  <div class="logo" onclick="gotoSec('hero')">
+    <div class="logo-icon">⎈</div><span>KubeMaster</span><span style="font-size:.65rem;color:var(--cyan);font-weight:600;margin-left:2px">PRO</span>
+  </div>
+  <div class="topbar-center">
+    <div class="xp-bar-wrap">
+      <span class="xp-level" id="xp-level">Lv.1</span>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <span class="xp-pts" id="xp-pts">0 XP</span>
+    </div>
+    <div class="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-inp" id="gsearch" placeholder="Search K8s... (/ to focus)" oninput="doSearch(this.value)" onblur="setTimeout(()=>closeSearch(),200)"/>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="font-controls">
+      <button class="font-btn" onclick="adjFont(-1)" title="Smaller">A-</button>
+      <button class="font-btn" onclick="adjFont(1)" title="Larger">A+</button>
+    </div>
+    <div class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">🌙</div>
+    <div class="icon-btn" onclick="showShortcuts()" title="Keyboard shortcuts (?)">⌨️</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP
+═══════════════════════════════════════════ -->
+<div id="app">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="badge">⭐ The most complete Kubernetes learning platform</div>
+    <h1 class="hero-h1">Master <span class="grad">Kubernetes</span><br>from Absolute Zero</h1>
+    <p class="hero-sub">Interactive lessons, AI tutor, live animations, quizzes, labs, and gamification — everything to make you a K8s expert.</p>
+    <div class="hero-btns">
+      <button class="btn-p" onclick="gotoSec('path')">🚀 Start Learning</button>
+      <button class="btn-s" onclick="gotoSec('aitutor')">🤖 Ask AI Tutor</button>
+      <button class="btn-s" onclick="gotoSec('cka')">📋 CKA Prep</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-n">50+</div><div class="stat-l">Topics</div></div>
+      <div><div class="stat-n">AI</div><div class="stat-l">Powered</div></div>
+      <div><div class="stat-n">10+</div><div class="stat-l">Labs</div></div>
+      <div><div class="stat-n">XP</div><div class="stat-l">Gamified</div></div>
+    </div>
+    <div class="cluster" id="cluster"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROGRESS OVERVIEW -->
+<section class="sec" id="progress">
+  <div class="sec-lbl">Your Progress</div>
+  <h2 class="sec-h">Learning Dashboard</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem">
+    <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;text-align:center">
+      <div style="font-size:2rem;font-weight:700;color:var(--blue)" id="prog-topics">0</div>
+      <div style="font-size:.78rem;color:var(--txt2)">Topics Completed</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;text-align:center">
+      <div style="font-size:2rem;font-weight:700;color:var(--amber)" id="prog-xp">0</div>
+      <div style="font-size:.78rem;color:var(--txt2)">Total XP Earned</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;text-align:center">
+      <div style="font-size:2rem;font-weight:700;color:var(--green)" id="prog-badges">0</div>
+      <div style="font-size:.78rem;color:var(--txt2)">Badges Earned</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;text-align:center">
+      <div style="font-size:2rem;font-weight:700;color:var(--purple)" id="prog-streak">0</div>
+      <div style="font-size:.78rem;color:var(--txt2)">Day Streak 🔥</div>
+    </div>
+  </div>
+  <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem">
+    <div style="display:flex;justify-content:space-between;margin-bottom:.7rem;font-size:.85rem">
+      <span>Overall Progress</span><span id="prog-pct" style="color:var(--blue);font-weight:600">0%</span>
+    </div>
+    <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+      <div id="prog-bar" style="height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px;width:0%;transition:width .5s ease"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LEARNING PATH -->
+<section class="sec" id="path">
+  <div class="sec-lbl">Your Journey</div>
+  <h2 class="sec-h">8-Week Learning Path</h2>
+  <p class="sec-sub">A structured roadmap — complete topics to unlock the next week.</p>
+  <div class="path-wrap"><div class="path-line"></div><div id="path-items"></div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TOPICS -->
+<section class="sec" id="topics">
+  <div class="sec-lbl">All Topics</div>
+  <h2 class="sec-h">Everything About Kubernetes</h2>
+  <div class="filter-bar">
+    <button class="filter-btn on" onclick="filterTopics('all',this)">All</button>
+    <button class="filter-btn f-b" onclick="filterTopics('b',this)">🟢 Beginner</button>
+    <button class="filter-btn f-i" onclick="filterTopics('i',this)">🟡 Intermediate</button>
+    <button class="filter-btn f-a" onclick="filterTopics('a',this)">🔴 Advanced</button>
+    <button class="filter-btn" onclick="filterTopics('bookmarked',this)">🔖 Bookmarked</button>
+    <button class="filter-btn" onclick="filterTopics('done',this)">✅ Completed</button>
+    <span class="topic-count" id="topic-count"></span>
+  </div>
+  <div class="tgrid" id="tgrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE -->
+<section class="sec" id="architecture">
+  <div class="sec-lbl">Core Architecture</div>
+  <h2 class="sec-h">How Kubernetes Works</h2>
+  <div class="tab-bar" id="arch-tabs"></div>
+  <div id="arch-panes"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- NETWORKING -->
+<section class="sec" id="networking">
+  <div class="sec-lbl">Networking Deep Dive</div>
+  <h2 class="sec-h">Kubernetes Networking</h2>
+  <div class="tab-bar" id="net-tabs"></div>
+  <div id="net-panes"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- NETWORK VISUALIZER -->
+<section class="sec" id="netvis">
+  <div class="sec-lbl">Interactive</div>
+  <h2 class="sec-h">Live Network Traffic Visualizer</h2>
+  <p class="sec-sub">See how traffic flows through pods, services, and ingress in real time.</p>
+  <div class="viz-controls">
+    <button class="viz-btn on" onclick="vizMode('normal',this)">Normal Traffic</button>
+    <button class="viz-btn" onclick="vizMode('spike',this)">Traffic Spike</button>
+    <button class="viz-btn danger" onclick="vizMode('failure',this)">Pod Failure</button>
+    <button class="viz-btn success" onclick="vizMode('scale',this)">Auto-Scale</button>
+    <button class="viz-btn" onclick="vizMode('rolling',this)">Rolling Update</button>
+  </div>
+  <div id="net-viz"><canvas id="net-canvas"></canvas></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPARE TOOL -->
+<section class="sec" id="compare">
+  <div class="sec-lbl">Side-by-Side</div>
+  <h2 class="sec-h">Workload Comparison Tool</h2>
+  <p class="sec-sub">Not sure which workload type to use? Compare them side by side.</p>
+  <div class="compare-selects">
+    <select class="compare-select" id="cmp1" onchange="updateCompare()"><option value="deployment">Deployment</option><option value="statefulset">StatefulSet</option><option value="daemonset">DaemonSet</option><option value="job">Job</option><option value="cronjob">CronJob</option></select>
+    <div style="display:flex;align-items:center;color:var(--txt3);font-size:1.2rem">VS</div>
+    <select class="compare-select" id="cmp2" onchange="updateCompare()"><option value="statefulset">StatefulSet</option><option value="deployment">Deployment</option><option value="daemonset">DaemonSet</option><option value="job">Job</option><option value="cronjob">CronJob</option></select>
+  </div>
+  <div style="overflow-x:auto"><table class="compare-table" id="compare-table"></table></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCENARIOS -->
+<section class="sec" id="scenarios">
+  <div class="sec-lbl">Real-World</div>
+  <h2 class="sec-h">Production Scenarios</h2>
+  <div class="scen-list" id="scen-list"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HANDS-ON LABS -->
+<section class="sec" id="labs">
+  <div class="sec-lbl">Hands-On</div>
+  <h2 class="sec-h">Practice Labs</h2>
+  <p class="sec-sub">Step-by-step exercises with expected output. Learn by doing.</p>
+  <div class="lab-list" id="lab-list"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- YAML VALIDATOR -->
+<section class="sec" id="validator">
+  <div class="sec-lbl">Tools</div>
+  <h2 class="sec-h">YAML Validator + AI Review</h2>
+  <p class="sec-sub">Paste your Kubernetes YAML for instant validation and AI-powered suggestions.</p>
+  <div style="display:flex;gap:8px;margin-bottom:.8rem;flex-wrap:wrap">
+    <button class="viz-btn on" onclick="loadYamlSample('pod')">Sample Pod</button>
+    <button class="viz-btn" onclick="loadYamlSample('deploy')">Sample Deployment</button>
+    <button class="viz-btn" onclick="loadYamlSample('svc')">Sample Service</button>
+    <button class="viz-btn" onclick="loadYamlSample('bad')">Bad YAML</button>
+  </div>
+  <textarea class="yaml-area" id="yaml-inp" placeholder="Paste your Kubernetes YAML here..."></textarea>
+  <div style="display:flex;gap:8px;margin-top:.8rem;flex-wrap:wrap">
+    <button class="btn-p" onclick="validateYaml()">✅ Validate YAML</button>
+    <button class="btn-s" onclick="aiReviewYaml()">🤖 AI Review</button>
+    <button class="btn-s" onclick="clearYaml()">Clear</button>
+  </div>
+  <div class="yaml-result" id="yaml-result"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CHEAT SHEET -->
+<section class="sec" id="cheatsheet">
+  <div class="sec-lbl">Quick Reference</div>
+  <h2 class="sec-h">kubectl Cheat Sheet</h2>
+  <p class="sec-sub">Click any command to copy it. All the important commands organized by category.</p>
+  <div class="cgrid" id="cgrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- QUIZZES -->
+<section class="sec" id="quizzes">
+  <div class="sec-lbl">Test Knowledge</div>
+  <h2 class="sec-h">Dynamic Quiz</h2>
+  <div style="display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap">
+    <button class="viz-btn on" onclick="startQuiz('normal',this)" id="quiz-mode-normal">Normal Mode</button>
+    <button class="viz-btn" onclick="startQuiz('challenge',this)" id="quiz-mode-challenge">⚡ Challenge (Timed)</button>
+    <button class="viz-btn" onclick="startQuiz('cka',this)" id="quiz-mode-cka">📋 CKA Style</button>
+    <button class="viz-btn" onclick="startAIQuiz()">🤖 AI Generate</button>
+  </div>
+  <div class="quiz-wrap" id="quiz"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACHIEVEMENTS -->
+<section class="sec" id="achievements">
+  <div class="sec-lbl">Gamification</div>
+  <h2 class="sec-h">Badges & Achievements</h2>
+  <p class="sec-sub">Earn badges by completing topics, quizzes, and challenges.</p>
+  <div class="badges-grid" id="badges-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LEADERBOARD -->
+<section class="sec" id="leaderboard">
+  <div class="sec-lbl">Community</div>
+  <h2 class="sec-h">Leaderboard</h2>
+  <p class="sec-sub">Top learners by XP this week. Your score is shared anonymously.</p>
+  <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:14px;overflow:hidden">
+    <table class="lb-table" id="lb-table"></table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GLOSSARY -->
+<section class="sec" id="glossary">
+  <div class="sec-lbl">Reference</div>
+  <h2 class="sec-h">Kubernetes Glossary</h2>
+  <p class="sec-sub">Every K8s term defined clearly. Search or browse alphabetically.</p>
+  <input class="glos-search" id="glos-inp" placeholder="Search terms..." oninput="filterGlossary(this.value)"/>
+  <div class="glos-alpha" id="glos-alpha"></div>
+  <div class="glos-grid" id="glos-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CHANGELOG -->
+<section class="sec" id="changelog">
+  <div class="sec-lbl">What's New</div>
+  <h2 class="sec-h">Kubernetes Version History</h2>
+  <p class="sec-sub">Key features and changes in recent Kubernetes releases.</p>
+  <div class="changelog-list" id="changelog-list"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CASE STUDIES -->
+<section class="sec" id="casestudies">
+  <div class="sec-lbl">Real World</div>
+  <h2 class="sec-h">How Companies Use Kubernetes</h2>
+  <p class="sec-sub">Real-world deployments from leading technology companies.</p>
+  <div class="case-grid" id="case-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CKA/CKAD PREP -->
+<section class="sec" id="cka">
+  <div class="sec-lbl">Certification</div>
+  <h2 class="sec-h">CKA / CKAD Exam Prep</h2>
+  <div class="exam-header">
+    <div class="exam-title">🎓 Certified Kubernetes Administrator (CKA)</div>
+    <div class="exam-sub">2h exam · 15–20 performance-based tasks · 66% to pass · $395 USD</div>
+  </div>
+  <div class="exam-domains" id="exam-domains"></div>
+  <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--blue2)">CKA Exam Tips</h3>
+  <div id="cka-tips"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AI TUTOR -->
+<section class="sec" id="aitutor" style="max-width:900px">
+  <div class="sec-lbl">AI Powered</div>
+  <h2 class="sec-h">KubeAI Tutor</h2>
+  <div class="ai-box">
+    <div class="ai-hdr">
+      <div class="ai-av">🤖</div>
+      <div>
+        <div class="ai-tit">KubeAI Tutor</div>
+        <div class="ai-sub"><span class="on-dot"></span>Powered by Claude · Ask anything about Kubernetes</div>
+      </div>
+    </div>
+    <div class="ai-modes">
+      <button class="ai-mode on" onclick="setAIMode('tutor',this)">🎓 Tutor</button>
+      <button class="ai-mode" onclick="setAIMode('quiz',this)">❓ Quiz Me</button>
+      <button class="ai-mode" onclick="setAIMode('debug',this)">🐛 Debug Helper</button>
+      <button class="ai-mode" onclick="setAIMode('review',this)">📝 YAML Review</button>
+      <button class="ai-mode" onclick="setAIMode('interview',this)">💼 Interview Prep</button>
+    </div>
+    <div class="sugs" id="sugs"></div>
+    <div class="chat" id="chat">
+      <div class="msg"><div class="av-sm">⎈</div><div class="bub bub-ai">👋 <strong>Hey! I'm KubeAI.</strong> Ask me anything about Kubernetes — concepts, debugging, YAML review, interview questions, or just "explain this to me like I'm 5". I'm here 24/7!</div></div>
+    </div>
+    <div class="ai-row">
+      <input class="ai-inp" id="ai-inp" placeholder="Ask anything about Kubernetes..."/>
+      <button class="mic-btn" id="mic-btn" onclick="toggleVoice()" title="Voice input">🎤</button>
+      <button class="ai-btn" id="ai-btn" onclick="sendMsg()">Ask ✨</button>
+    </div>
+  </div>
+</section>
+
+</div><!-- #app -->
+
+<!-- MOBILE NAV -->
+<nav id="mob-nav">
+  <ul>
+    <li onclick="gotoSec('topics')" class="active"><span class="mn-icon">📚</span>Topics</li>
+    <li onclick="gotoSec('quizzes')"><span class="mn-icon">❓</span>Quiz</li>
+    <li onclick="gotoSec('aitutor')"><span class="mn-icon">🤖</span>AI</li>
+    <li onclick="gotoSec('cheatsheet')"><span class="mn-icon">📋</span>Cheat</li>
+    <li onclick="gotoSec('achievements')"><span class="mn-icon">🏆</span>XP</li>
+  </ul>
+</nav>
+
+<!-- MODAL -->
+<div id="ov" onclick="closeMO(event)"><div id="modal"><button class="mcls" onclick="closeM()">✕</button><div id="mcontent"></div></div></div>
+
+<!-- SHORTCUTS OVERLAY -->
+<div id="shortcuts-overlay" onclick="this.classList.remove('on')">
+  <div class="shortcuts-box" onclick="event.stopPropagation()">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--blue2)">⌨️ Keyboard Shortcuts</h3>
+    <div class="shortcut-row"><span class="shortcut-desc">Focus search</span><kbd>/</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Close modal / overlay</span><kbd>Esc</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Show shortcuts</span><kbd>?</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Toggle sidebar</span><kbd>S</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Toggle theme</span><kbd>T</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Go to AI Tutor</span><kbd>A</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Go to Quiz</span><kbd>Q</kbd></div>
+    <div style="margin-top:1rem;text-align:center;font-size:.78rem;color:var(--txt3)">Click anywhere outside to close</div>
+  </div>
+</div>
+
+<footer style="background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1.5rem;text-align:center;position:relative;z-index:1">
+  <div style="font-size:1.1rem;font-weight:700;color:var(--blue);margin-bottom:.35rem">⎈ KubeMaster Pro</div>
+  <div style="color:var(--txt3);font-size:.85rem">The complete Kubernetes learning platform · Beginner to Expert · AI-Powered</div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+// ─── STATE ────────────────────────────────────────────────
+const S = {
+  xp: parseInt(localStorage.getItem('kube_xp')||'0'),
+  completed: JSON.parse(localStorage.getItem('kube_done')||'[]'),
+  bookmarks: JSON.parse(localStorage.getItem('kube_bm')||'[]'),
+  streak: parseInt(localStorage.getItem('kube_streak')||'0'),
+  lastDay: localStorage.getItem('kube_lastday')||'',
+  badges: JSON.parse(localStorage.getItem('kube_badges')||'[]'),
+  theme: localStorage.getItem('kube_theme')||'dark',
+  fontSize: parseInt(localStorage.getItem('kube_font')||'16'),
+  aiMode: 'tutor',
+  quizMode: 'normal',
+};
+function saveS(){
+  localStorage.setItem('kube_xp',S.xp);
+  localStorage.setItem('kube_done',JSON.stringify(S.completed));
+  localStorage.setItem('kube_bm',JSON.stringify(S.bookmarks));
+  localStorage.setItem('kube_streak',S.streak);
+  localStorage.setItem('kube_lastday',S.lastDay);
+  localStorage.setItem('kube_badges',JSON.stringify(S.badges));
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  applyTheme(S.theme);
+  applyFont(S.fontSize);
+  checkStreak();
+  buildStars();
+  buildCluster();
+  buildTOC();
+  buildPath();
+  buildTopics();
+  buildCheatSheet();
+  buildGlossary();
+  buildChangelog();
+  buildCaseStudies();
+  buildBadges();
+  buildSuggestions();
+  buildLabsList();
+  buildScenarios();
+  buildCKA();
+  initTabs('arch-tabs','arch-panes',archTabs);
+  initTabs('net-tabs','net-panes',netTabs);
+  startNetViz();
+  updateCompare();
+  updateXPBar();
+  updateDashboard();
+  updateLeaderboard();
+  renderQuiz();
+});
+
+// ─── UTILITIES ────────────────────────────────────────────
+function gotoSec(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function codeBlock(lang,code){
+  return `<div class="cb"><span class="cl">${lang}</span><pre>${code}</pre><div class="cb-btns"><button class="explbtn" onclick="aiExplainCode(this)">🤖 Explain</button><button class="cpbtn" onclick="copyCode(this)">Copy</button></div></div>`;
+}
+function copyCode(btn){
+  const pre=btn.closest('.cb').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(()=>{
+    btn.textContent='Copied!';btn.style.color='var(--green)';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},2000);
+  });
+}
+function aiExplainCode(btn){
+  const pre=btn.closest('.cb').querySelector('pre');
+  const code=pre.textContent.trim().substring(0,600);
+  document.getElementById('ai-inp').value=`Explain this Kubernetes code:\n\`\`\`\n${code}\n\`\`\``;
+  gotoSec('aitutor');
+  setTimeout(sendMsg,300);
+}
+
+// ─── THEME ────────────────────────────────────────────────
+function toggleTheme(){
+  S.theme=S.theme==='dark'?'light':'dark';
+  localStorage.setItem('kube_theme',S.theme);
+  applyTheme(S.theme);
+}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('theme-btn').textContent=t==='dark'?'🌙':'☀️';
+}
+
+// ─── FONT SIZE ────────────────────────────────────────────
+function adjFont(d){S.fontSize=Math.min(20,Math.max(13,S.fontSize+d));applyFont(S.fontSize);}
+function applyFont(sz){document.documentElement.style.setProperty('--fsz',sz+'px');localStorage.setItem('kube_font',sz);}
+
+// ─── STARS ────────────────────────────────────────────────
+function buildStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<100;i++){
+    const d=document.createElement('div');d.className='s';
+    const sz=Math.random()*2+.7;
+    d.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${Math.random()*6}s;--op:${.2+Math.random()*.7}`;
+    c.appendChild(d);
+  }
+}
+
+// ─── CLUSTER ──────────────────────────────────────────────
+function buildCluster(){
+  const wrap=document.getElementById('cluster');
+  wrap.innerHTML=`<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="cp">⎈<br><span>Control<br>Plane</span></div>`;
+  const nodes=[{e:'📦',n:'Pod'},{e:'🚀',n:'Deploy'},{e:'⚙️',n:'Svc'},{e:'💾',n:'PVC'},{e:'🔐',n:'Secret'},{e:'📊',n:'HPA'}];
+  const cx=120,cy=120,rs=[96,68,44];
+  nodes.forEach((n,i)=>{
+    const r=rs[i%3],a=(i/nodes.length)*2*Math.PI;
+    const x=cx+r*Math.cos(a)-19,y=cy+r*Math.sin(a)-19;
+    const div=document.createElement('div');div.className='orb';
+    div.style.cssText=`left:${x}px;top:${y}px;position:absolute`;
+    div.innerHTML=`<span style="font-size:.9rem">${n.e}</span><span>${n.n}</span>`;
+    wrap.appendChild(div);
+    const dot=document.createElement('div');dot.className='pdot';
+    dot.style.cssText=`left:${x+11}px;top:${y+30}px;--pd:${i*.35+1.5}s;position:absolute`;
+    wrap.appendChild(dot);
+  });
+}
+
+// ─── XP + LEVELS ──────────────────────────────────────────
+const LEVELS=[0,100,250,500,900,1500,2500,4000,6000,9000,15000];
+const LEVEL_NAMES=['Novice','Apprentice','Learner','Practitioner','Engineer','Senior Eng','Architect','Principal','Expert','Master','Kubernetes Guru'];
+function addXP(pts,reason){
+  S.xp+=pts;saveS();updateXPBar();
+  showToast(`+${pts} XP — ${reason}`,'xp');
+  checkBadges();updateDashboard();
+}
+function updateXPBar(){
+  let lvl=0;
+  for(let i=LEVELS.length-1;i>=0;i--){if(S.xp>=LEVELS[i]){lvl=i;break;}}
+  const next=LEVELS[lvl+1]||LEVELS[lvl]*2;
+  const pct=Math.min(100,((S.xp-LEVELS[lvl])/(next-LEVELS[lvl]))*100);
+  document.getElementById('xp-level').textContent=`Lv.${lvl+1}`;
+  document.getElementById('xp-pts').textContent=`${S.xp} XP`;
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('prog-xp').textContent=S.xp;
+  document.getElementById('prog-streak').textContent=S.streak;
+}
+
+// ─── STREAK ───────────────────────────────────────────────
+function checkStreak(){
+  const today=new Date().toDateString();
+  if(S.lastDay!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    S.streak=S.lastDay===yesterday?S.streak+1:1;
+    S.lastDay=today;saveS();
+    if(S.streak>1)showToast(`🔥 ${S.streak} day streak!`,'streak');
+  }
+  document.getElementById('streak-count').textContent=S.streak;
+}
+
+// ─── BADGES ───────────────────────────────────────────────
+const BADGES=[
+  {id:'first_topic',icon:'🌱',name:'First Steps',desc:'Complete your first topic',check:()=>S.completed.length>=1},
+  {id:'five_topics',icon:'📚',name:'Studious',desc:'Complete 5 topics',check:()=>S.completed.length>=5},
+  {id:'ten_topics',icon:'🎓',name:'Scholar',desc:'Complete 10 topics',check:()=>S.completed.length>=10},
+  {id:'all_beginner',icon:'🌟',name:'Fundamentals',desc:'Complete all beginner topics',check:()=>TOPICS.filter(t=>t.t==='b').every(t=>S.completed.includes(t.id))},
+  {id:'quiz_perfect',icon:'💯',name:'Perfect Score',desc:'Score 100 on a quiz',check:()=>S.xp>=0&&localStorage.getItem('kube_perfect')==='1'},
+  {id:'streak_7',icon:'🔥',name:'On Fire',desc:'7 day streak',check:()=>S.streak>=7},
+  {id:'xp_500',icon:'⚡',name:'Power User',desc:'Earn 500 XP',check:()=>S.xp>=500},
+  {id:'xp_2000',icon:'🏆',name:'Elite',desc:'Earn 2000 XP',check:()=>S.xp>=2000},
+  {id:'bookmarked',icon:'🔖',name:'Curator',desc:'Bookmark 5 topics',check:()=>S.bookmarks.length>=5},
+  {id:'ai_asked',icon:'🤖',name:'AI Learner',desc:'Ask the AI tutor',check:()=>localStorage.getItem('kube_ai_asked')==='1'},
+  {id:'yaml_valid',icon:'✅',name:'YAML Pro',desc:'Validate a YAML file',check:()=>localStorage.getItem('kube_yaml')==='1'},
+  {id:'all_done',icon:'🌈',name:'Kubernetes Master',desc:'Complete all topics',check:()=>S.completed.length>=TOPICS.length},
+];
+function checkBadges(){
+  let newBadge=false;
+  BADGES.forEach(b=>{
+    if(!S.badges.includes(b.id)&&b.check()){
+      S.badges.push(b.id);newBadge=true;
+      showBadgeToast(b);addXP(50,'Badge earned: '+b.name);
+    }
+  });
+  if(newBadge){saveS();buildBadges();updateDashboard();}
+}
+function buildBadges(){
+  const g=document.getElementById('badges-grid');g.innerHTML='';
+  BADGES.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='badge-card'+(S.badges.includes(b.id)?' earned':' locked');
+    el.title=b.desc;
+    el.innerHTML=`<div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div>`;
+    g.appendChild(el);
+  });
+  document.getElementById('prog-badges').textContent=S.badges.length;
+}
+function showBadgeToast(b){
+  const t=document.createElement('div');t.className='badge-toast';
+  t.innerHTML=`${b.icon} Badge Unlocked: ${b.name}!`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+function showToast(msg,type){
+  if(type==='xp'){
+    const t=document.createElement('div');
+    t.style.cssText='position:fixed;bottom:80px;left:20px;background:var(--sur2);border:1px solid var(--bdr2);color:var(--amber);padding:8px 14px;border-radius:9px;font-size:.82rem;font-weight:600;z-index:3000;animation:toastIn .3s ease';
+    t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
+  }
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────
+function updateDashboard(){
+  const done=S.completed.length;const total=TOPICS.length;const pct=Math.round(done/total*100)||0;
+  document.getElementById('prog-topics').textContent=done;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-bar').style.width=pct+'%';
+}
+
+// ─── TOC ──────────────────────────────────────────────────
+const TOC_ITEMS=[
+  {id:'progress',label:'Dashboard'},
+  {id:'path',label:'Learning Path'},
+  {id:'topics',label:'All Topics'},
+  {id:'architecture',label:'Architecture'},
+  {id:'networking',label:'Networking'},
+  {id:'netvis',label:'Network Visualizer'},
+  {id:'compare',label:'Compare Tool'},
+  {id:'scenarios',label:'Scenarios'},
+  {id:'labs',label:'Hands-On Labs'},
+  {id:'validator',label:'YAML Validator'},
+  {id:'cheatsheet',label:'Cheat Sheet'},
+  {id:'quizzes',label:'Quiz'},
+  {id:'achievements',label:'Achievements'},
+  {id:'leaderboard',label:'Leaderboard'},
+  {id:'glossary',label:'Glossary'},
+  {id:'changelog',label:'Changelog'},
+  {id:'casestudies',label:'Case Studies'},
+  {id:'cka',label:'CKA Prep'},
+  {id:'aitutor',label:'AI Tutor'},
+];
+function buildTOC(){
+  const wrap=document.getElementById('toc-items');
+  TOC_ITEMS.forEach(item=>{
+    const el=document.createElement('div');el.className='toc-item';el.dataset.id=item.id;
+    el.innerHTML=`<span class="dot"></span>${item.label}`;
+    el.onclick=()=>{gotoSec(item.id);if(window.innerWidth<768)toggleSidebar();};
+    wrap.appendChild(el);
+  });
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('.toc-item').forEach(t=>t.classList.toggle('active',t.dataset.id===e.target.id));
+      }
+    });
+  },{threshold:.3});
+  TOC_ITEMS.forEach(item=>{const el=document.getElementById(item.id);if(el)io.observe(el);});
+}
+let sidebarOpen=false;
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('open',sidebarOpen);
+  document.getElementById('app').classList.toggle('sidebar-open',sidebarOpen);
+  document.getElementById('sidebar-toggle').textContent=sidebarOpen?'‹':'›';
+}
+
+// ─── KEYBOARD SHORTCUTS ───────────────────────────────────
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA')return;
+  if(e.key==='/'){ e.preventDefault();document.getElementById('gsearch').focus();}
+  if(e.key==='Escape'){closeM();document.getElementById('shortcuts-overlay').classList.remove('on');}
+  if(e.key==='?')showShortcuts();
+  if(e.key.toLowerCase()==='s')toggleSidebar();
+  if(e.key.toLowerCase()==='t')toggleTheme();
+  if(e.key.toLowerCase()==='a')gotoSec('aitutor');
+  if(e.key.toLowerCase()==='q')gotoSec('quizzes');
+});
+function showShortcuts(){document.getElementById('shortcuts-overlay').classList.add('on');}
+
+// ─── SEARCH ───────────────────────────────────────────────
+const SEARCHABLE=[];
+function buildSearchIndex(){
+  TOPICS.forEach(t=>{SEARCHABLE.push({type:'topic',label:t.n,desc:t.d,tag:t.t,action:()=>openTopic(t)});});
+  TOC_ITEMS.forEach(item=>{SEARCHABLE.push({type:'section',label:item.label,desc:'Go to section',action:()=>gotoSec(item.id)});});
+}
+function doSearch(q){
+  const res=document.getElementById('search-results');
+  if(!q.trim()){res.classList.remove('show');return;}
+  const matches=SEARCHABLE.filter(s=>s.label.toLowerCase().includes(q.toLowerCase())||s.desc.toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  if(!matches.length){res.classList.remove('show');return;}
+  res.innerHTML=matches.map((m,i)=>`<div class="sr-item" onclick="SEARCHABLE[${SEARCHABLE.indexOf(m)}].action();closeSearch()"><span>${m.type==='topic'?'📦':'→'}</span><span>${m.label}</span><span class="sr-tag" style="margin-left:auto;background:var(--sur2);color:var(--txt3)">${m.type}</span></div>`).join('');
+  res.classList.add('show');
+}
+function closeSearch(){document.getElementById('search-results').classList.remove('show');}
+
+// ─── MODAL ────────────────────────────────────────────────
+function openM(html){
+  document.getElementById('mcontent').innerHTML=html;
+  document.getElementById('ov').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeM(){document.getElementById('ov').classList.remove('on');document.body.style.overflow='';}
+function closeMO(e){if(e.target===document.getElementById('ov'))closeM();}
+
+// ─── TABS ─────────────────────────────────────────────────
+function initTabs(barId,panesId,tabs){
+  const bar=document.getElementById(barId);
+  const wrap=document.getElementById(panesId);
+  tabs.forEach((t,i)=>{
+    const btn=document.createElement('button');btn.className='tab'+(i===0?' on':'');btn.textContent=t.label;
+    btn.addEventListener('click',function(){
+      bar.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+      wrap.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));document.getElementById(t.paneId).classList.add('on');
+    });
+    bar.appendChild(btn);
+    const pane=document.createElement('div');pane.id=t.paneId;pane.className='tp'+(i===0?' on':'');pane.innerHTML=t.html;
+    wrap.appendChild(pane);
+  });
+}
+
+// ─── TOPICS DATA ──────────────────────────────────────────
+const TOPICS=[
+  {id:'pods',e:'📦',n:'Pods',d:'The smallest deployable unit. Containers sharing network and storage.',t:'b',rt:8,
+   html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">📦 Pods</h2><p class="msub">The smallest deployable unit in Kubernetes</p>
+<div class="cs-sec"><h3>What is a Pod?</h3><p>A Pod is K8s's atomic unit. It wraps one or more containers sharing the same IP address and storage volumes. Think of a Pod as a logical "machine" for your containers.</p><ul><li>All containers in a pod share the same IP — they communicate via localhost</li><li>Pods are ephemeral — they can die and be replaced anytime</li><li>Always use Deployments/StatefulSets instead of bare pods in production</li><li>Pods can have init containers that run before the main container starts</li></ul></div>
+<div class="ff"><span class="ff-i">🐋</span><div class="ff-t"><strong>Fun Fact:</strong> "Pod" comes from "pod of whales" — the same nautical theme as Docker's whale mascot! A pod of containers.</div></div>
+${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">v1</span>
+<span class="ck">kind</span>: <span class="cv">Pod</span>
+<span class="ck">metadata</span>:
+  <span class="ck">name</span>: <span class="cv">my-pod</span>
+  <span class="ck">labels</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}
+<span class="ck">spec</span>:
+  <span class="ck">initContainers</span>:
+  - <span class="ck">name</span>: <span class="cv">wait-for-db</span>
+    <span class="ck">image</span>: <span class="cv">busybox</span>
+    <span class="ck">command</span>: [<span class="cs">"sh"</span>,<span class="cs">"-c"</span>,<span class="cs">"until nc -z db 5432; do sleep 2; done"</span>]
+  <span class="ck">containers</span>:
+  - <span class="ck">name</span>: <span class="cv">app</span>
+    <span class="ck">image</span>: <span class="cv">nginx:1.25</span>
+    <span class="ck">resources</span>:
+      <span class="ck">requests</span>: {<span class="ck">memory</span>: <span class="cv">"64Mi"</span>, <span class="ck">cpu</span>: <span class="cv">"250m"</span>}
+      <span class="ck">limits</span>:   {<span class="ck">memory</span>: <span class="cv">"128Mi"</span>, <span class="ck">cpu</span>: <span class="cv">"500m"</span>}
+    <span class="ck">livenessProbe</span>:
+      <span class="ck">httpGet</span>: {<span class="ck">path</span>: <span class="cv">/health</span>, <span class="ck">port</span>: <span class="cv">80</span>}
+      <span class="ck">initialDelaySeconds</span>: <span class="cv">10</span>
+    <span class="ck">readinessProbe</span>:
+      <span class="ck">httpGet</span>: {<span class="ck">path</span>: <span class="cv">/ready</span>, <span class="ck">port</span>: <span class="cv">80</span>}`)}
+${codeBlock('bash',`<span class="ck">kubectl get pods</span> <span class="kw">-o wide</span>
+<span class="ck">kubectl describe pod</span> my-pod
+<span class="ck">kubectl logs</span> my-pod <span class="kw">--previous</span>
+<span class="ck">kubectl exec</span> -it my-pod <span class="kw">--</span> bash
+<span class="ck">kubectl port-forward</span> pod/my-pod 8080:80`)}`},
+  {id:'deployments',e:'🚀',n:'Deployments',d:'Manage stateless apps. Rolling updates, rollbacks, scaling.',t:'b',rt:10,
+   html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">🚀 Deployments</h2><p class="msub">Manage stateless applications with zero downtime</p>
+<div class="cs-sec"><h3>Why Deployments?</h3><p>A Deployment manages a ReplicaSet which manages Pods. You declare the desired state — K8s makes it happen and keeps it that way forever. Rolling updates mean ZERO downtime.</p></div>
+${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">apps/v1</span>
+<span class="ck">kind</span>: <span class="cv">Deployment</span>
+<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">my-app</span>}
+<span class="ck">spec</span>:
+  <span class="ck">replicas</span>: <span class="cv">3</span>
+  <span class="ck">selector</span>:
+    <span class="ck">matchLabels</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}
+  <span class="ck">strategy</span>:
+    <span class="ck">type</span>: <span class="cv">RollingUpdate</span>
+    <span class="ck">rollingUpdate</span>: {<span class="ck">maxSurge</span>: <span class="cv">1</span>, <span class="ck">maxUnavailable</span>: <span class="cv">0</span>}
+  <span class="ck">template</span>:
+    <span class="ck">metadata</span>:
+      <span class="ck">labels</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}
+    <span class="ck">spec</span>:
+      <span class="ck">containers</span>:
+      - <span class="ck">name</span>: <span class="cv">app</span>
+        <span class="ck">image</span>: <span class="cv">my-app:v2</span>`)}
+${codeBlock('bash',`<span class="ck">kubectl set image</span> deployment/my-app app=my-app:v3
+<span class="ck">kubectl rollout status</span> deployment/my-app
+<span class="ck">kubectl rollout undo</span> deployment/my-app
+<span class="ck">kubectl scale deployment</span> my-app <span class="kw">--replicas</span>=10`)}`},
+  {id:'services',e:'⚙️',n:'Services',d:'Stable networking. ClusterIP, NodePort, LoadBalancer, ExternalName.',t:'b',rt:9,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">⚙️ Services</h2><p class="msub">Stable endpoints for pods</p><div class="cs-sec"><h3>4 Service Types</h3><ul><li><strong>ClusterIP</strong> — internal only (default)</li><li><strong>NodePort</strong> — external via node IP:port (dev/test)</li><li><strong>LoadBalancer</strong> — cloud LB with external IP (production)</li><li><strong>ExternalName</strong> — DNS alias to external service</li></ul></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">v1</span>\n<span class="ck">kind</span>: <span class="cv">Service</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">my-svc</span>}\n<span class="ck">spec</span>:\n  <span class="ck">type</span>: <span class="cv">LoadBalancer</span>\n  <span class="ck">selector</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}\n  <span class="ck">ports</span>: [{<span class="ck">port</span>: <span class="cv">80</span>, <span class="ck">targetPort</span>: <span class="cv">8080</span>}]`)}`},
+  {id:'configmaps',e:'💾',n:'ConfigMaps',d:'Inject config into pods. Environment variables, config files.',t:'b',rt:7,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">💾 ConfigMaps</h2><p class="msub">Decouple configuration from container images</p>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">v1</span>\n<span class="ck">kind</span>: <span class="cv">ConfigMap</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">app-config</span>}\n<span class="ck">data</span>:\n  <span class="ck">APP_ENV</span>: <span class="cv">production</span>\n  <span class="ck">DB_HOST</span>: <span class="cv">postgres.default.svc.cluster.local</span>`)}`},
+  {id:'secrets',e:'🔐',n:'Secrets',d:'Store passwords, tokens, TLS certs. RBAC-protected.',t:'b',rt:7,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">🔐 Secrets</h2><p class="msub">Store sensitive data</p><div class="hbox"><p>⚠️ Secrets are base64-encoded, not encrypted by default. Use <strong>encryption at rest</strong> + <strong>Sealed Secrets</strong> or <strong>Vault</strong> in production.</p></div>${codeBlock('bash',`<span class="ck">kubectl create secret generic</span> db-creds <span class="kw">--from-literal</span>=pass=s3cr3t\n<span class="ck">kubectl create secret tls</span> my-tls <span class="kw">--cert</span>=tls.crt <span class="kw">--key</span>=tls.key`)}`},
+  {id:'namespaces',e:'🗂️',n:'Namespaces',d:'Virtual clusters. Separate teams, environments, resources.',t:'b',rt:6,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">🗂️ Namespaces</h2><p class="msub">Virtual clusters within a cluster</p><div class="cs-sec"><h3>Key Uses</h3><ul><li>Separate dev/staging/production environments</li><li>Isolate teams (team-frontend, team-backend)</li><li>Apply ResourceQuotas per namespace</li><li>Default namespaces: default, kube-system, kube-public</li></ul></div>${codeBlock('bash',`<span class="ck">kubectl create namespace</span> production\n<span class="ck">kubectl get all</span> -n production\n<span class="ck">kubectl config set-context</span> <span class="kw">--current --namespace</span>=production`)}`},
+  {id:'labels',e:'🏷️',n:'Labels & Selectors',d:'Organize and query objects. The glue connecting K8s.',t:'b',rt:5,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">🏷️ Labels & Selectors</h2><p class="msub">The glue connecting Kubernetes objects</p>${codeBlock('bash',`<span class="ck">kubectl get pods</span> <span class="kw">-l</span> app=my-app\n<span class="ck">kubectl label pod</span> my-pod env=staging\n<span class="ck">kubectl label pod</span> my-pod env-  <span class="cmt"># Remove label`)}`},
+  {id:'replicasets',e:'📊',n:'ReplicaSets',d:'Ensure N pod replicas always run. Managed by Deployments.',t:'b',rt:5,html:`<span class="mtag tag-b">Beginner</span><h2 class="mtit">📊 ReplicaSets</h2><p class="msub">Maintain a stable set of pod replicas</p><div class="hbox"><p>In practice, you rarely create ReplicaSets directly — Deployments manage them for you, creating new ones on each update and keeping rollback history.</p></div>`},
+  {id:'pv',e:'💿',n:'Persistent Volumes',d:'Decouple storage from pods. PV, PVC, StorageClass.',t:'i',rt:12,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">💿 Persistent Volumes</h2><p class="msub">Storage that outlives pods</p><div class="hbox"><p><strong>PV</strong> = physical storage · <strong>PVC</strong> = claim for storage · <strong>StorageClass</strong> = dynamic provisioning</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">v1</span>\n<span class="ck">kind</span>: <span class="cv">PersistentVolumeClaim</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">my-pvc</span>}\n<span class="ck">spec</span>:\n  <span class="ck">accessModes</span>: [<span class="cv">ReadWriteOnce</span>]\n  <span class="ck">storageClassName</span>: <span class="cv">fast-ssd</span>\n  <span class="ck">resources</span>:\n    <span class="ck">requests</span>: {<span class="ck">storage</span>: <span class="cv">10Gi</span>}`)}`},
+  {id:'statefulsets',e:'🗃️',n:'StatefulSets',d:'Stateful apps like databases. Stable IDs, ordered deployment.',t:'i',rt:14,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">🗃️ StatefulSets</h2><p class="msub">For databases and stateful applications</p><div class="cs-sec"><h3>vs Deployments</h3><ul><li>Stable hostname: pod-0, pod-1, pod-2</li><li>Ordered creation/deletion</li><li>Each pod gets its own PersistentVolumeClaim</li><li>Used for: PostgreSQL, MongoDB, Kafka, ZooKeeper</li></ul></div>`},
+  {id:'daemonsets',e:'🔄',n:'DaemonSets',d:'One pod per node. Log collectors, monitoring, CNI.',t:'i',rt:8,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">🔄 DaemonSets</h2><p class="msub">Run one pod on every (selected) node</p><div class="cs-sec"><h3>Use Cases</h3><ul><li>Fluentd / Filebeat log collection</li><li>Prometheus Node Exporter</li><li>Datadog / New Relic agents</li><li>Calico / Cilium CNI plugins</li></ul></div>`},
+  {id:'jobs',e:'⏱️',n:'Jobs & CronJobs',d:'Run-to-completion tasks and scheduled batch processing.',t:'i',rt:8,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">⏱️ Jobs & CronJobs</h2><p class="msub">Batch processing and scheduled tasks</p>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">batch/v1</span>\n<span class="ck">kind</span>: <span class="cv">CronJob</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">db-backup</span>}\n<span class="ck">spec</span>:\n  <span class="ck">schedule</span>: <span class="cs">"0 2 * * *"</span>   <span class="cmt"># 2 AM daily</span>\n  <span class="ck">jobTemplate</span>:\n    <span class="ck">spec</span>:\n      <span class="ck">template</span>:\n        <span class="ck">spec</span>:\n          <span class="ck">restartPolicy</span>: <span class="cv">OnFailure</span>\n          <span class="ck">containers</span>:\n          - {<span class="ck">name</span>: <span class="cv">backup</span>, <span class="ck">image</span>: <span class="cv">postgres:15</span>}`)}`},
+  {id:'hpa',e:'📈',n:'HPA — Autoscaling',d:'Scale pods on CPU, memory, or custom metrics.',t:'i',rt:10,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">📈 Horizontal Pod Autoscaler</h2><p class="msub">Scale pods automatically based on demand</p>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">autoscaling/v2</span>\n<span class="ck">kind</span>: <span class="cv">HorizontalPodAutoscaler</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">app-hpa</span>}\n<span class="ck">spec</span>:\n  <span class="ck">scaleTargetRef</span>: {<span class="ck">apiVersion</span>: <span class="cv">apps/v1</span>, <span class="ck">kind</span>: <span class="cv">Deployment</span>, <span class="ck">name</span>: <span class="cv">my-app</span>}\n  <span class="ck">minReplicas</span>: <span class="cv">2</span>\n  <span class="ck">maxReplicas</span>: <span class="cv">50</span>\n  <span class="ck">metrics</span>:\n  - <span class="ck">type</span>: <span class="cv">Resource</span>\n    <span class="ck">resource</span>: {<span class="ck">name</span>: <span class="cv">cpu</span>, <span class="ck">target</span>: {<span class="ck">type</span>: <span class="cv">Utilization</span>, <span class="ck">averageUtilization</span>: <span class="cv">70</span>}}`)}`},
+  {id:'ingress',e:'🌐',n:'Ingress',d:'HTTP/HTTPS routing. SSL termination, path-based routing.',t:'i',rt:11,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">🌐 Ingress</h2><p class="msub">Smart HTTP routing into the cluster</p>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">networking.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">Ingress</span>\n<span class="ck">metadata</span>:\n  <span class="ck">name</span>: <span class="cv">app-ingress</span>\n  <span class="ck">annotations</span>:\n    <span class="ck">cert-manager.io/cluster-issuer</span>: <span class="cv">letsencrypt-prod</span>\n<span class="ck">spec</span>:\n  <span class="ck">ingressClassName</span>: <span class="cv">nginx</span>\n  <span class="ck">tls</span>: [{<span class="ck">hosts</span>: [<span class="cs">app.example.com</span>], <span class="ck">secretName</span>: <span class="cv">tls-cert</span>}]\n  <span class="ck">rules</span>: [{<span class="ck">host</span>: <span class="cs">app.example.com</span>, <span class="ck">http</span>: {<span class="ck">paths</span>: [{<span class="ck">path</span>: <span class="cv">/api</span>, <span class="ck">pathType</span>: <span class="cv">Prefix</span>, <span class="ck">backend</span>: {<span class="ck">service</span>: {<span class="ck">name</span>: <span class="cv">api-svc</span>, <span class="ck">port</span>: {<span class="ck">number</span>: <span class="cv">80</span>}}}}]}}]`)}`},
+  {id:'netpol',e:'🔀',n:'Network Policies',d:'Control pod-to-pod traffic. Firewall rules for your cluster.',t:'i',rt:12,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">🔀 Network Policies</h2><p class="msub">Pod-level firewall rules</p><div class="hbox"><p>Requires a CNI that supports NetworkPolicy: Calico, Cilium, or Weave Net. Flannel does NOT support it by default.</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">networking.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">NetworkPolicy</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">backend-isolation</span>}\n<span class="ck">spec</span>:\n  <span class="ck">podSelector</span>: {<span class="ck">matchLabels</span>: {<span class="ck">role</span>: <span class="cv">backend</span>}}\n  <span class="ck">policyTypes</span>: [<span class="cv">Ingress</span>]\n  <span class="ck">ingress</span>:\n  - <span class="ck">from</span>: [{<span class="ck">podSelector</span>: {<span class="ck">matchLabels</span>: {<span class="ck">role</span>: <span class="cv">frontend</span>}}}]`)}`},
+  {id:'rbac',e:'🎫',n:'RBAC',d:'Who can do what. Roles, ClusterRoles, Bindings.',t:'a',rt:15,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🎫 RBAC</h2><p class="msub">Role-Based Access Control</p><div class="hbox"><p><strong>Role</strong> = namespace permissions · <strong>ClusterRole</strong> = cluster-wide · <strong>RoleBinding</strong> = grant role · <strong>ClusterRoleBinding</strong> = grant cluster-wide</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">rbac.authorization.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">Role</span>\n<span class="ck">metadata</span>: {<span class="ck">namespace</span>: <span class="cv">prod</span>, <span class="ck">name</span>: <span class="cv">pod-reader</span>}\n<span class="ck">rules</span>:\n- <span class="ck">apiGroups</span>: [<span class="cs">""</span>]\n  <span class="ck">resources</span>: [<span class="cs">"pods"</span>, <span class="cs">"pods/log"</span>]\n  <span class="ck">verbs</span>: [<span class="cs">"get"</span>, <span class="cs">"list"</span>, <span class="cs">"watch"</span>]`)}${codeBlock('bash',`<span class="ck">kubectl auth can-i</span> get pods <span class="kw">--as</span>=jane\n<span class="ck">kubectl auth can-i</span> <span class="kw">--list</span>`)}`},
+  {id:'helm',e:'📦',n:'Helm',d:'Kubernetes package manager. Charts, values, versioned releases.',t:'i',rt:13,html:`<span class="mtag tag-i">Intermediate</span><h2 class="mtit">📦 Helm</h2><p class="msub">The Kubernetes package manager</p><div class="ff"><span class="ff-i">🗺️</span><div class="ff-t"><strong>Fun Fact:</strong> Helm v3 removed the server-side Tiller for security — runs entirely client-side now!</div></div>${codeBlock('bash',`<span class="ck">helm repo add</span> bitnami https://charts.bitnami.com/bitnami\n<span class="ck">helm install</span> my-app bitnami/nginx\n<span class="ck">helm upgrade</span> my-app bitnami/nginx <span class="kw">--set</span> image.tag=1.25\n<span class="ck">helm rollback</span> my-app 1\n<span class="ck">helm uninstall</span> my-app`)}`},
+  {id:'operators',e:'🕹️',n:'Operators',d:'Automate complex app operations using custom controllers.',t:'a',rt:18,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🕹️ Kubernetes Operators</h2><p class="msub">Encode operational knowledge as software</p><div class="cs-sec"><p>Operators extend Kubernetes with CRDs + controllers. The controller watches the CRD and acts to reconcile desired vs actual state. Famous operators: Prometheus Operator, Strimzi (Kafka), MongoDB Operator.</p></div>`},
+  {id:'crds',e:'🏗️',n:'Custom Resources (CRDs)',d:'Extend the Kubernetes API with your own resource types.',t:'a',rt:16,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🏗️ Custom Resource Definitions</h2><p class="msub">Extend Kubernetes with your own types</p>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">apiextensions.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">CustomResourceDefinition</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">myapps.example.com</span>}\n<span class="ck">spec</span>:\n  <span class="ck">group</span>: <span class="cv">example.com</span>\n  <span class="ck">names</span>: {<span class="ck">kind</span>: <span class="cv">MyApp</span>, <span class="ck">plural</span>: <span class="cv">myapps</span>}\n  <span class="ck">scope</span>: <span class="cv">Namespaced</span>\n  <span class="ck">versions</span>: [{<span class="ck">name</span>: <span class="cv">v1</span>, <span class="ck">served</span>: <span class="cv">true</span>, <span class="ck">storage</span>: <span class="cv">true</span>}]`)}`},
+  {id:'monitoring',e:'🔭',n:'Monitoring',d:'Prometheus, Grafana, alerting. Observe your cluster.',t:'a',rt:15,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🔭 Monitoring & Observability</h2><p class="msub">The three pillars: metrics, logs, traces</p>${codeBlock('bash',`<span class="cmt"># Install kube-prometheus-stack</span>\n<span class="ck">helm install</span> monitoring prometheus-community/kube-prometheus-stack\n<span class="ck">kubectl port-forward</span> svc/monitoring-grafana 3000:80\n<span class="cmt"># Open http://localhost:3000 — admin/prom-operator`)}`},
+  {id:'security',e:'🛡️',n:'Security',d:'Pod Security Standards, OPA Gatekeeper, image scanning.',t:'a',rt:20,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🛡️ Kubernetes Security</h2><p class="msub">Defense in depth for your cluster</p><div class="cs-sec"><h3>Security Layers</h3><ul><li><strong>API Server:</strong> RBAC + Admission Controllers</li><li><strong>Pod Security:</strong> Pod Security Standards (restricted/baseline)</li><li><strong>Network:</strong> NetworkPolicies + service mesh mTLS</li><li><strong>Supply Chain:</strong> Image scanning, cosign, SBOM</li><li><strong>Secrets:</strong> Sealed Secrets or Vault</li></ul></div>${codeBlock('yaml',`<span class="ck">securityContext</span>:\n  <span class="ck">runAsNonRoot</span>: <span class="cv">true</span>\n  <span class="ck">runAsUser</span>: <span class="cv">1000</span>\n  <span class="ck">readOnlyRootFilesystem</span>: <span class="cv">true</span>\n  <span class="ck">allowPrivilegeEscalation</span>: <span class="cv">false</span>\n  <span class="ck">capabilities</span>: {<span class="ck">drop</span>: [<span class="cs">"ALL"</span>]}`)}`},
+  {id:'servicemesh',e:'🌊',n:'Service Mesh',d:'Istio/Linkerd. mTLS, traffic management, observability.',t:'a',rt:20,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">🌊 Service Mesh</h2><p class="msub">Advanced networking for microservices</p><div class="cs-sec"><h3>What does a Service Mesh do?</h3><ul><li><strong>mTLS</strong> — automatic encryption between all services</li><li><strong>Traffic management</strong> — canary, A/B testing, circuit breaking</li><li><strong>Observability</strong> — automatic metrics, tracing, logging</li><li><strong>Popular options:</strong> Istio, Linkerd, Consul Connect</li></ul></div><div class="ff"><span class="ff-i">🕸️</span><div class="ff-t"><strong>Fun Fact:</strong> Istio uses sidecar containers (Envoy proxy) injected into every pod. The sidecar intercepts ALL network traffic — your app code doesn't change at all!</div></div>`},
+  {id:'multicluster',e:'☁️',n:'Multi-Cluster',d:'Federation, Cluster API, multi-cloud deployments.',t:'a',rt:22,html:`<span class="mtag tag-a">Advanced</span><h2 class="mtit">☁️ Multi-Cluster Kubernetes</h2><p class="msub">Managing many clusters at scale</p><div class="cs-sec"><h3>Approaches</h3><ul><li><strong>KubeFed v2</strong> — Federation API for multi-cluster resources</li><li><strong>Cluster API</strong> — Kubernetes-native cluster lifecycle management</li><li><strong>ArgoCD + GitOps</strong> — deploy same app to multiple clusters via Git</li><li><strong>Submariner</strong> — connect pod networks across clusters</li></ul></div>`},
+];
+
+function buildTopics(){
+  const g=document.getElementById('tgrid');g.innerHTML='';
+  const tc={b:'tag-b',i:'tag-i',a:'tag-a'};const tl={b:'Beginner',i:'Intermediate',a:'Advanced'};
+  TOPICS.forEach(t=>{
+    const done=S.completed.includes(t.id);const bm=S.bookmarks.includes(t.id);
+    const card=document.createElement('div');card.className='tc'+(done?' completed':'');card.dataset.diff=t.t;card.dataset.id=t.id;
+    card.innerHTML=`
+      <div class="completed-check">✓</div>
+      <div class="tc-top">
+        <span class="tc-icon">${t.e}</span>
+        <div class="tc-actions">
+          <div class="tc-action${bm?' bookmarked':''}" onclick="toggleBM(event,'${t.id}')" title="Bookmark">${bm?'🔖':'🔖'}</div>
+        </div>
+      </div>
+      <div class="tc-name">${t.n}</div>
+      <div class="tc-desc">${t.d}</div>
+      <div class="tc-footer">
+        <span class="tag ${tc[t.t]}">${tl[t.t]}</span>
+        <span class="read-time">⏱ ${t.rt} min</span>
+      </div>`;
+    card.addEventListener('click',e=>{if(e.target.classList.contains('tc-action'))return;openTopic(t);});
+    g.appendChild(card);
+  });
+  updateTopicCount();
+  setTimeout(buildSearchIndex,100);
+}
+
+function openTopic(t){
+  const done=S.completed.includes(t.id);
+  openM(t.html+`
+    <hr style="border:none;border-top:1px solid var(--bdr);margin:1.5rem 0">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="mark-done-btn${done?' done':''}" id="mdb-${t.id}" onclick="markDone('${t.id}',this)">
+        ${done?'✅ Completed':'✓ Mark as Complete'}
+      </button>
+      <span class="modal-xp">+25 XP on completion</span>
+      <button class="btn-s" style="padding:7px 14px;font-size:.8rem" onclick="closeM();gotoSec('aitutor');setTimeout(()=>{document.getElementById('ai-inp').value='Tell me more about Kubernetes ${t.n.replace(/'/g,"\\'")}';sendMsg();},400)">🤖 Ask AI More</button>
+    </div>`);
+}
+
+function markDone(id,btn){
+  if(!S.completed.includes(id)){
+    S.completed.push(id);addXP(25,'Topic completed: '+TOPICS.find(t=>t.id===id)?.n);
+    btn.textContent='✅ Completed';btn.classList.add('done');
+    document.querySelectorAll(`.tc[data-id="${id}"]`).forEach(c=>c.classList.add('completed'));
+    saveS();checkBadges();updateDashboard();
+    localStorage.setItem('kube_ai_asked','1');
+  }
+}
+
+function toggleBM(e,id){
+  e.stopPropagation();
+  const idx=S.bookmarks.indexOf(id);
+  if(idx===-1){S.bookmarks.push(id);}else{S.bookmarks.splice(idx,1);}
+  saveS();buildTopics();checkBadges();
+}
+
+function filterTopics(f,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.tc').forEach(card=>{
+    let show=true;
+    if(f==='bookmarked')show=S.bookmarks.includes(card.dataset.id);
+    else if(f==='done')show=S.completed.includes(card.dataset.id);
+    else if(f!=='all')show=card.dataset.diff===f;
+    card.classList.toggle('hidden',!show);
+  });
+  updateTopicCount();
+}
+
+function updateTopicCount(){
+  const visible=document.querySelectorAll('.tc:not(.hidden)').length;
+  document.getElementById('topic-count').textContent=`${visible} topics`;
+}
+
+// ─── ARCH TABS ────────────────────────────────────────────
+const archTabs=[
+{label:'Overview',paneId:'at0',html:`
+<div class="arch"><svg viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg" style="font-family:'Space Grotesk',sans-serif;width:100%">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5aaaff" stroke-width="1.5"/></marker><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2de0d0" stroke-width="1.5"/></marker></defs>
+<rect x="15" y="15" width="330" height="240" rx="13" fill="rgba(90,170,255,.05)" stroke="rgba(90,170,255,.3)" stroke-width="1"/>
+<text x="180" y="40" fill="#5aaaff" font-size="11.5" text-anchor="middle" font-weight="600">⎈  CONTROL PLANE</text>
+<rect x="80" y="52" width="155" height="42" rx="8" fill="rgba(90,170,255,.14)" stroke="#5aaaff" stroke-width="1"/>
+<text x="157" y="70" fill="#89c4ff" font-size="11" text-anchor="middle" font-weight="600">kube-apiserver</text>
+<text x="157" y="84" fill="#3d5570" font-size="9" text-anchor="middle">Central communication hub</text>
+<rect x="28" y="122" width="124" height="36" rx="8" fill="rgba(45,224,208,.08)" stroke="rgba(45,224,208,.35)" stroke-width="1"/>
+<text x="90" y="140" fill="#2de0d0" font-size="10" text-anchor="middle" font-weight="600">kube-scheduler</text>
+<text x="90" y="152" fill="#3d5570" font-size="8.5" text-anchor="middle">Assigns pods to nodes</text>
+<rect x="172" y="122" width="138" height="36" rx="8" fill="rgba(176,143,255,.08)" stroke="rgba(176,143,255,.35)" stroke-width="1"/>
+<text x="241" y="140" fill="#b08fff" font-size="10" text-anchor="middle" font-weight="600">controller-manager</text>
+<text x="241" y="152" fill="#3d5570" font-size="8.5" text-anchor="middle">Node/RS/Job controllers</text>
+<rect x="80" y="188" width="155" height="38" rx="8" fill="rgba(251,190,56,.08)" stroke="rgba(251,190,56,.35)" stroke-width="1"/>
+<text x="157" y="206" fill="#fbbe38" font-size="10" text-anchor="middle" font-weight="600">etcd</text>
+<text x="157" y="219" fill="#3d5570" font-size="8.5" text-anchor="middle">Cluster state — the source of truth</text>
+<line x1="157" y1="94" x2="90" y2="122" stroke="rgba(90,170,255,.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<line x1="157" y1="94" x2="241" y2="122" stroke="rgba(90,170,255,.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<line x1="157" y1="94" x2="157" y2="188" stroke="rgba(90,170,255,.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<rect x="375" y="15" width="170" height="200" rx="11" fill="rgba(54,217,136,.04)" stroke="rgba(54,217,136,.28)" stroke-width="1"/>
+<text x="460" y="38" fill="#36d988" font-size="11" text-anchor="middle" font-weight="600">WORKER NODE 1</text>
+<rect x="390" y="48" width="136" height="32" rx="7" fill="rgba(54,217,136,.1)" stroke="rgba(54,217,136,.28)" stroke-width="1"/>
+<text x="458" y="65" fill="#36d988" font-size="10" text-anchor="middle" font-weight="600">kubelet</text>
+<text x="458" y="77" fill="#3d5570" font-size="8.5" text-anchor="middle">Node agent</text>
+<rect x="390" y="90" width="136" height="32" rx="7" fill="rgba(54,217,136,.1)" stroke="rgba(54,217,136,.28)" stroke-width="1"/>
+<text x="458" y="107" fill="#36d988" font-size="10" text-anchor="middle" font-weight="600">kube-proxy</text>
+<text x="458" y="119" fill="#3d5570" font-size="8.5" text-anchor="middle">iptables rules</text>
+<rect x="391" y="136" width="60" height="50" rx="7" fill="rgba(90,170,255,.08)" stroke="rgba(90,170,255,.3)" stroke-width="1"/>
+<text x="421" y="156" fill="#89c4ff" font-size="8.5" text-anchor="middle" font-weight="600">Pod A</text>
+<circle cx="413" cy="171" r="4" fill="#36d988" opacity=".8"/><circle cx="429" cy="171" r="4" fill="#36d988" opacity=".55"/>
+<rect x="463" y="136" width="60" height="50" rx="7" fill="rgba(176,143,255,.08)" stroke="rgba(176,143,255,.3)" stroke-width="1"/>
+<text x="493" y="156" fill="#b08fff" font-size="8.5" text-anchor="middle" font-weight="600">Pod B</text>
+<circle cx="493" cy="171" r="4" fill="#36d988" opacity=".8"/>
+<rect x="565" y="15" width="170" height="200" rx="11" fill="rgba(248,113,113,.04)" stroke="rgba(248,113,113,.2)" stroke-width="1"/>
+<text x="650" y="38" fill="#f87171" font-size="11" text-anchor="middle" font-weight="600">WORKER NODE 2</text>
+<rect x="580" y="48" width="136" height="32" rx="7" fill="rgba(248,113,113,.1)" stroke="rgba(248,113,113,.28)" stroke-width="1"/>
+<text x="648" y="65" fill="#f87171" font-size="10" text-anchor="middle" font-weight="600">kubelet</text>
+<text x="648" y="77" fill="#3d5570" font-size="8.5" text-anchor="middle">Node agent</text>
+<rect x="580" y="90" width="136" height="32" rx="7" fill="rgba(248,113,113,.1)" stroke="rgba(248,113,113,.28)" stroke-width="1"/>
+<text x="648" y="107" fill="#f87171" font-size="10" text-anchor="middle" font-weight="600">kube-proxy</text>
+<text x="648" y="119" fill="#3d5570" font-size="8.5" text-anchor="middle">iptables rules</text>
+<rect x="581" y="136" width="133" height="50" rx="7" fill="rgba(251,190,56,.08)" stroke="rgba(251,190,56,.3)" stroke-width="1"/>
+<text x="647" y="156" fill="#fbbe38" font-size="8.5" text-anchor="middle" font-weight="600">Pod C</text>
+<circle cx="633" cy="171" r="4" fill="#36d988" opacity=".8"/><circle cx="648" cy="171" r="4" fill="#36d988" opacity=".8"/><circle cx="663" cy="171" r="4" fill="#36d988" opacity=".55"/>
+<path d="M345 73 Q360 73 375 73" fill="none" stroke="rgba(90,170,255,.5)" stroke-width="1.5" marker-end="url(#a1)"/>
+<path d="M345 73 Q455 42 565 73" fill="none" stroke="rgba(90,170,255,.3)" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+<rect x="395" y="250" width="340" height="40" rx="9" fill="rgba(176,143,255,.07)" stroke="rgba(176,143,255,.28)" stroke-width="1"/>
+<text x="565" y="267" fill="#b08fff" font-size="10.5" text-anchor="middle" font-weight="600">Service (ClusterIP / LoadBalancer)</text>
+<text x="565" y="281" fill="#3d5570" font-size="9" text-anchor="middle">Routes traffic to healthy pods via label selectors</text>
+<line x1="460" y1="215" x2="505" y2="250" stroke="rgba(176,143,255,.38)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<line x1="650" y1="215" x2="615" y2="250" stroke="rgba(176,143,255,.38)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<rect x="265" y="330" width="200" height="40" rx="9" fill="rgba(45,224,208,.07)" stroke="rgba(45,224,208,.28)" stroke-width="1"/>
+<text x="365" y="347" fill="#2de0d0" font-size="10.5" text-anchor="middle" font-weight="600">kubectl / API Clients</text>
+<text x="365" y="362" fill="#3d5570" font-size="9" text-anchor="middle">User commands and automation</text>
+<path d="M365 330 L365 308 L157 308 L157 257" fill="none" stroke="rgba(45,224,208,.45)" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+</svg></div>
+<div class="ff"><span class="ff-i">🎯</span><div class="ff-t"><strong>Fun Fact:</strong> "Kubernetes" is Greek for "helmsman". The K8s abbreviation counts the 8 letters between K and s. Google's predecessor "Borg" managed billions of containers per week — Kubernetes is its open-source successor!</div></div>
+`},
+{label:'Control Plane',paneId:'at1',html:`
+<div class="cs-sec"><h3>🧠 The Brain of Kubernetes</h3><p>The Control Plane manages the cluster state and makes global decisions. In HA clusters, all components run with replicas for fault tolerance.</p></div>
+<div class="dgrid">
+<div class="dc"><div class="dc-icon" style="background:rgba(90,170,255,.15)">🔌</div><div class="dc-n">kube-apiserver</div><div class="dc-d">Front-end for the control plane. All REST operations go through it. Validates, processes, and stores state in etcd. Can scale horizontally.</div></div>
+<div class="dc"><div class="dc-icon" style="background:rgba(251,190,56,.15)">💾</div><div class="dc-n">etcd</div><div class="dc-d">Consistent HA key-value store. The ONLY place cluster state lives. Uses Raft consensus. Back it up daily!</div></div>
+<div class="dc"><div class="dc-icon" style="background:rgba(45,224,208,.15)">📊</div><div class="dc-n">kube-scheduler</div><div class="dc-d">Watches for unscheduled Pods. Filters nodes, then scores them. Assigns Pod to highest-scoring node.</div></div>
+<div class="dc"><div class="dc-icon" style="background:rgba(176,143,255,.15)">⚙️</div><div class="dc-n">controller-manager</div><div class="dc-d">Runs controller loops: Node, ReplicaSet, Endpoints, ServiceAccount. One binary containing many controllers.</div></div>
+</div>
+<div class="ff"><span class="ff-i">⚡</span><div class="ff-t"><strong>Fun Fact:</strong> kube-apiserver can handle <strong>5,000+ requests/second</strong>. Alibaba has run K8s clusters with <strong>100,000+ nodes</strong>. The API server is stateless — you can run multiple instances simultaneously for HA.</div></div>
+`},
+{label:'Worker Nodes',paneId:'at2',html:`
+<div class="cs-sec"><h3>💪 Where Your Apps Run</h3><p>Worker nodes are the compute machines. Each runs three critical components continuously.</p></div>
+<div class="flow"><div class="fbox" style="background:rgba(90,170,255,.1);border-color:var(--blue);color:var(--blue2)">Pod created</div><div class="farr">→</div><div class="fbox" style="background:rgba(45,224,208,.1);border-color:var(--cyan);color:var(--cyan)">API Server</div><div class="farr">→</div><div class="fbox" style="background:rgba(251,190,56,.1);border-color:var(--amber);color:var(--amber)">etcd stores</div><div class="farr">→</div><div class="fbox" style="background:rgba(176,143,255,.1);border-color:var(--purple);color:var(--purple)">Scheduler picks node</div><div class="farr">→</div><div class="fbox" style="background:rgba(54,217,136,.1);border-color:var(--green);color:var(--green)">kubelet runs it</div><div class="farr">→</div><div class="fbox" style="background:rgba(54,217,136,.15);border-color:var(--green);color:var(--green)">🎉 Running!</div></div>
+${codeBlock('bash',`<span class="ck">kubectl get nodes</span> <span class="kw">-o wide</span>
+<span class="ck">kubectl describe node</span> worker-01
+<span class="ck">kubectl top nodes</span>
+<span class="ck">kubectl cordon</span> worker-01     <span class="cmt"># Stop new pods</span>
+<span class="ck">kubectl drain</span> worker-01 <span class="kw">--ignore-daemonsets</span>  <span class="cmt"># Maintenance</span>
+<span class="ck">kubectl uncordon</span> worker-01  <span class="cmt"># Back online`)}
+`},
+{label:'etcd',paneId:'at3',html:`
+<div class="cs-sec"><h3>💾 The Memory of Kubernetes</h3><p>etcd stores ALL cluster data. Every object spec, every status, every secret. Lose it without backup = lose everything.</p></div>
+<div class="hbox"><p>🚨 <strong>Production Rule #1:</strong> Back up etcd every day. Run it in a 3-node HA cluster (tolerates 1 failure) or 5-node (tolerates 2 failures). Use separate dedicated hardware.</p></div>
+${codeBlock('bash',`<span class="cmt"># Daily backup</span>
+<span class="ck">ETCDCTL_API=3 etcdctl snapshot save</span> /backup/etcd-$(date +%Y%m%d).db \\
+  <span class="kw">--endpoints</span>=https://127.0.0.1:2379 \\
+  <span class="kw">--cacert</span>=/etc/kubernetes/pki/etcd/ca.crt \\
+  <span class="kw">--cert</span>=/etc/kubernetes/pki/etcd/server.crt \\
+  <span class="kw">--key</span>=/etc/kubernetes/pki/etcd/server.key
+
+<span class="cmt"># Check snapshot validity</span>
+<span class="ck">ETCDCTL_API=3 etcdctl snapshot status</span> /backup/etcd-20240115.db
+
+<span class="cmt"># Restore (stop API server first!)</span>
+<span class="ck">ETCDCTL_API=3 etcdctl snapshot restore</span> /backup/etcd.db <span class="kw">--data-dir</span>=/var/lib/etcd-new`)}
+<div class="ff"><span class="ff-i">🔢</span><div class="ff-t"><strong>Fun Fact:</strong> etcd = Unix <strong>/etc</strong> + <strong>d (distributed)</strong>. Uses Raft consensus — requires majority quorum. 3 nodes = tolerates 1 failure. 5 nodes = tolerates 2. Always use odd numbers!</div></div>
+`},
+{label:'Scheduler',paneId:'at4',html:`
+<div class="cs-sec"><h3>📊 The Placement Engine</h3><p>The scheduler runs in two phases:</p><ul><li><strong>Filtering:</strong> Remove nodes that can't run the pod (CPU, memory, taints, affinity)</li><li><strong>Scoring:</strong> Rank remaining nodes 0-100. Winner gets the pod.</li></ul></div>
+${codeBlock('yaml',`<span class="cmt"># Advanced scheduling — topology spread</span>
+<span class="ck">topologySpreadConstraints</span>:
+- <span class="ck">maxSkew</span>: <span class="cv">1</span>
+  <span class="ck">topologyKey</span>: <span class="cv">kubernetes.io/hostname</span>
+  <span class="ck">whenUnsatisfiable</span>: <span class="cv">DoNotSchedule</span>
+  <span class="ck">labelSelector</span>:
+    <span class="ck">matchLabels</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}
+
+<span class="cmt"># Pod anti-affinity — spread across nodes</span>
+<span class="ck">affinity</span>:
+  <span class="ck">podAntiAffinity</span>:
+    <span class="ck">preferredDuringSchedulingIgnoredDuringExecution</span>:
+    - <span class="ck">weight</span>: <span class="cv">100</span>
+      <span class="ck">podAffinityTerm</span>:
+        <span class="ck">topologyKey</span>: <span class="cv">kubernetes.io/hostname</span>
+        <span class="ck">labelSelector</span>:
+          <span class="ck">matchLabels</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}`)}
+`}
+];
+
+// ─── NET TABS ─────────────────────────────────────────────
+const netTabs=[
+{label:'Pod Networking',paneId:'nt0',html:`<div class="cs-sec"><h3>🌐 Flat Network Model</h3><p>Every Pod gets a unique cluster-wide IP. All pods can reach each other without NAT. CNI plugins implement this: Calico, Cilium, Flannel.</p></div><div class="hbox"><p><strong>3 Golden Rules:</strong><br>1. Every Pod has a unique IP<br>2. Pods communicate without NAT<br>3. Node agents can reach all pods on their node</p></div>${codeBlock('bash',`<span class="ck">kubectl get pods</span> <span class="kw">-o wide</span>                    <span class="cmt"># Pod IPs</span>\n<span class="ck">kubectl exec</span> -it pod-a <span class="kw">--</span> curl http://10.244.0.5:8080\n<span class="ck">kubectl get pods</span> -n kube-system <span class="cmt"># See CNI pods`)}<div class="ff"><span class="ff-i">🕸️</span><div class="ff-t"><strong>Fun Fact:</strong> Cilium uses eBPF to bypass the kernel network stack entirely — up to <strong>10x faster</strong> than iptables. Used by Google, Meta, and AWS at massive scale!</div></div>`},
+{label:'Services',paneId:'nt1',html:`<div class="cs-sec"><h3>🔀 Stable Pod Endpoints</h3><p>Services provide a stable IP + DNS name that load-balances across pods. kube-proxy implements this via iptables or IPVS rules on every node.</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">v1</span>\n<span class="ck">kind</span>: <span class="cv">Service</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">my-svc</span>}\n<span class="ck">spec</span>:\n  <span class="ck">type</span>: <span class="cv">LoadBalancer</span>\n  <span class="ck">selector</span>: {<span class="ck">app</span>: <span class="cv">my-app</span>}\n  <span class="ck">ports</span>: [{<span class="ck">port</span>: <span class="cv">80</span>, <span class="ck">targetPort</span>: <span class="cv">8080</span>}]`)}`},
+{label:'Ingress',paneId:'nt2',html:`<div class="cs-sec"><h3>🚪 Smart HTTP Routing</h3><p>Ingress routes external HTTP/HTTPS to cluster services. Requires an Ingress Controller (NGINX, Traefik, AWS ALB).</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">networking.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">Ingress</span>\n<span class="ck">metadata</span>:\n  <span class="ck">name</span>: <span class="cv">app-ingress</span>\n  <span class="ck">annotations</span>:\n    <span class="ck">cert-manager.io/cluster-issuer</span>: <span class="cv">letsencrypt-prod</span>\n<span class="ck">spec</span>:\n  <span class="ck">tls</span>: [{<span class="ck">hosts</span>: [<span class="cs">app.example.com</span>], <span class="ck">secretName</span>: <span class="cv">tls</span>}]\n  <span class="ck">rules</span>: [{<span class="ck">host</span>: <span class="cs">app.example.com</span>, <span class="ck">http</span>: {<span class="ck">paths</span>: [{<span class="ck">path</span>: <span class="cv">/api</span>, <span class="ck">pathType</span>: <span class="cv">Prefix</span>, <span class="ck">backend</span>: {<span class="ck">service</span>: {<span class="ck">name</span>: <span class="cv">api</span>, <span class="ck">port</span>: {<span class="ck">number</span>: <span class="cv">80</span>}}}}]}}]`)}`},
+{label:'DNS',paneId:'nt3',html:`<div class="cs-sec"><h3>🔍 CoreDNS Service Discovery</h3><p>Every Service gets auto DNS. CoreDNS resolves names cluster-wide.</p></div><div class="hbox"><p>Full DNS: <code class="ic">&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local</code><br>Same namespace: just <code class="ic">svc-name</code></p></div>${codeBlock('bash',`<span class="ck">kubectl run</span> test <span class="kw">--image</span>=busybox <span class="kw">--rm -it --restart</span>=Never <span class="kw">--</span> nslookup kubernetes.default`)}`},
+{label:'Network Policies',paneId:'nt4',html:`<div class="cs-sec"><h3>🛡️ Pod Firewall Rules</h3><p>By default, all pods talk to all pods. NetworkPolicies restrict this. Requires CNI support (Calico ✅ Cilium ✅ Flannel ❌).</p></div>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">networking.k8s.io/v1</span>\n<span class="ck">kind</span>: <span class="cv">NetworkPolicy</span>\n<span class="ck">metadata</span>: {<span class="ck">name</span>: <span class="cv">backend-isolation</span>}\n<span class="ck">spec</span>:\n  <span class="ck">podSelector</span>: {<span class="ck">matchLabels</span>: {<span class="ck">role</span>: <span class="cv">backend</span>}}\n  <span class="ck">policyTypes</span>: [<span class="cv">Ingress</span>]\n  <span class="ck">ingress</span>: [{<span class="ck">from</span>: [{<span class="ck">podSelector</span>: {<span class="ck">matchLabels</span>: {<span class="ck">role</span>: <span class="cv">frontend</span>}}}]}]`)}`},
+];
+
+// ─── NETWORK VISUALIZER ───────────────────────────────────
+let vizCtx,vizAnim,vizState='normal';
+const VIZ_NODES=[
+  {id:'user',x:.08,y:.45,label:'User',icon:'👤',color:'#2de0d0'},
+  {id:'lb',x:.22,y:.45,label:'Load Balancer',icon:'⚖️',color:'#5aaaff'},
+  {id:'ingress',x:.37,y:.45,label:'Ingress',icon:'🚪',color:'#b08fff'},
+  {id:'svc',x:.52,y:.45,label:'Service',icon:'⚙️',color:'#fbbe38'},
+  {id:'pod1',x:.7,y:.2,label:'Pod 1',icon:'📦',color:'#36d988'},
+  {id:'pod2',x:.7,y:.45,label:'Pod 2',icon:'📦',color:'#36d988'},
+  {id:'pod3',x:.7,y:.7,label:'Pod 3',icon:'📦',color:'#36d988'},
+];
+let packets=[],vizFrame=0;
+function startNetViz(){
+  const canvas=document.getElementById('net-canvas');
+  if(!canvas)return;
+  vizCtx=canvas.getContext('2d');
+  function resize(){canvas.width=canvas.parentElement.clientWidth-32;canvas.height=340;}
+  resize();new ResizeObserver(resize).observe(canvas.parentElement);
+  vizAnim=requestAnimationFrame(drawViz);
+  setInterval(spawnPacket,600);
+}
+function getNodePos(n,w,h){return{x:n.x*w,y:n.y*h};}
+function spawnPacket(){
+  if(vizState==='failure'){
+    packets.push({from:'user',to:'lb',t:0,speed:.018,color:'#5aaaff',dead:false});
+    return;
+  }
+  const targets=vizState==='spike'?['pod1','pod2','pod3','pod1','pod2']:['pod1','pod2','pod3'];
+  const pod=targets[Math.floor(Math.random()*targets.length)];
+  const path=['user','lb','ingress','svc',pod];
+  packets.push({path,step:0,t:0,speed:.025,color:vizState==='scale'?'#36d988':'#5aaaff',dead:false});
+  if(vizState==='rolling'&&Math.random()<.3)packets.push({path:['user','lb','ingress','svc','pod2'],step:0,t:0,speed:.02,color:'#fbbe38',dead:false});
+}
+function drawViz(){
+  const c=vizCtx,w=c.canvas.width,h=c.canvas.height;
+  c.clearRect(0,0,w,h);
+  const nodes={};VIZ_NODES.forEach(n=>nodes[n.id]={...getNodePos(n,w,h),...n});
+  // Draw edges
+  const edges=[['user','lb'],['lb','ingress'],['ingress','svc'],['svc','pod1'],['svc','pod2'],['svc','pod3']];
+  edges.forEach(([a,b])=>{
+    const n1=nodes[a],n2=nodes[b];
+    c.beginPath();c.moveTo(n1.x,n1.y);c.lineTo(n2.x,n2.y);
+    c.strokeStyle=vizState==='failure'&&(a==='svc'||b==='pod1')?'rgba(248,113,113,.3)':'rgba(90,170,255,.18)';
+    c.lineWidth=1.5;c.setLineDash([5,5]);c.stroke();c.setLineDash([]);
+  });
+  // Draw nodes
+  VIZ_NODES.forEach(n=>{
+    const {x,y}=getNodePos(n,w,h);
+    const isDead=vizState==='failure'&&n.id==='pod1';
+    c.save();
+    c.beginPath();c.arc(x,y,22,0,Math.PI*2);
+    c.fillStyle=isDead?'rgba(248,113,113,.2)':`${n.color}20`;
+    c.fill();c.strokeStyle=isDead?'#f87171':n.color;c.lineWidth=1.5;c.stroke();
+    c.font='14px serif';c.textAlign='center';c.textBaseline='middle';
+    c.globalAlpha=isDead?.4:1;c.fillText(n.icon,x,y);c.globalAlpha=1;
+    c.font=`600 10px 'Space Grotesk',sans-serif`;c.fillStyle=isDead?'#f87171':n.color;
+    c.fillText(n.label,x,y+32);
+    if(isDead){c.font='bold 11px sans-serif';c.fillStyle='#f87171';c.fillText('💀 DEAD',x,y+44);}
+    if(vizState==='scale'&&n.id==='pod3'){c.font='bold 9px sans-serif';c.fillStyle='#36d988';c.fillText('NEW',x,y-30);}
+    c.restore();
+  });
+  // Draw packets
+  packets.forEach((p,i)=>{
+    if(p.dead)return;
+    if(p.path){
+      const si=p.step,path=p.path;
+      if(si>=path.length-1){packets.splice(i,1);return;}
+      const n1=nodes[path[si]],n2=nodes[path[si+1]];
+      if(!n1||!n2){packets.splice(i,1);return;}
+      p.t+=p.speed;
+      if(p.t>=1){p.t=0;p.step++;if(p.step>=path.length-1){packets.splice(i,1);return;}}
+      const x=n1.x+(n2.x-n1.x)*p.t,y=n1.y+(n2.y-n1.y)*p.t;
+      c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=p.color;c.fill();
+      c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fillStyle=p.color+'44';c.fill();
+    } else {
+      const n=nodes[p.from];
+      p.t+=p.speed;if(p.t>1){packets.splice(i,1);return;}
+      c.beginPath();c.arc(n.x+30*p.t,n.y,5,0,Math.PI*2);c.fillStyle='#f87171';c.fill();
+    }
+  });
+  // Status label
+  const labels={normal:'Normal Traffic Flow',spike:'🔥 Traffic Spike',failure:'💀 Pod Failure — Service re-routes',scale:'⬆️ Auto-Scaling Up',rolling:'🔄 Rolling Update in Progress'};
+  c.font=`600 12px 'Space Grotesk',sans-serif`;c.fillStyle='var(--blue2)';c.textAlign='left';
+  c.fillStyle='rgba(137,196,255,.8)';c.fillText(labels[vizState]||'',12,18);
+  vizFrame++;vizAnim=requestAnimationFrame(drawViz);
+}
+function vizMode(mode,btn){
+  vizState=mode;packets=[];
+  document.querySelectorAll('.viz-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ─── COMPARE ──────────────────────────────────────────────
+const CMP_DATA={
+  deployment:{name:'Deployment',rows:{Purpose:'Stateless apps',ScaleMethod:'Horizontal (replicas)',StoragePer:'Shared volumes',PodIdentity:'Random names','Ordered Deploy':'❌','Stable DNS':'❌',Rollback:'✅ Built-in','Use Cases':'Web servers, APIs, microservices'}},
+  statefulset:{name:'StatefulSet',rows:{Purpose:'Stateful apps',ScaleMethod:'Ordered scale up/down',StoragePer:'Individual PVCs',PodIdentity:'Stable (app-0, app-1)','Ordered Deploy':'✅','Stable DNS':'✅ (Headless svc)',Rollback:'✅','Use Cases':'DBs, Kafka, ZooKeeper'}},
+  daemonset:{name:'DaemonSet',rows:{Purpose:'Node-level daemons',ScaleMethod:'One per node (auto)',StoragePer:'Node paths / PVCs',PodIdentity:'Node name based','Ordered Deploy':'N/A','Stable DNS':'❌',Rollback:'✅','Use Cases':'Logs, monitoring, CNI'}},
+  job:{name:'Job',rows:{Purpose:'Run to completion',ScaleMethod:'Parallel workers',StoragePer:'Shared or PVC',PodIdentity:'Random','Ordered Deploy':'❌','Stable DNS':'❌',Rollback:'❌ (re-run)','Use Cases':'Batch, migrations, reports'}},
+  cronjob:{name:'CronJob',rows:{Purpose:'Scheduled tasks',ScaleMethod:'One job per schedule',StoragePer:'Per Job PVC',PodIdentity:'Random','Ordered Deploy':'❌','Stable DNS':'❌',Rollback:'❌','Use Cases':'Backups, reports, cleanup'}},
+};
+function updateCompare(){
+  const k1=document.getElementById('cmp1').value,k2=document.getElementById('cmp2').value;
+  const d1=CMP_DATA[k1],d2=CMP_DATA[k2];const rows=Object.keys(d1.rows);
+  let html=`<thead><tr><th>Feature</th><th>${d1.name}</th><th>${d2.name}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const v1=d1.rows[r],v2=d2.rows[r];
+    html+=`<tr><td class="ct-feature">${r}</td><td>${v1}</td><td>${v2}</td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('compare-table').innerHTML=html;
+}
+
+// ─── SCENARIOS ────────────────────────────────────────────
+function buildScenarios(){
+  const scenarios=[
+    {t:'🚨 Fixing CrashLoopBackOff',d:'Diagnose and fix the most common K8s pod failure.',c:'red',dur:'15 min',diff:'Beginner',html:`<span class="mtag" style="background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.28)">Troubleshooting</span><h2 class="mtit">🚨 CrashLoopBackOff</h2><p class="msub">5-step diagnosis guide</p>
+${codeBlock('bash',`<span class="ck">kubectl get pods</span>                         <span class="cmt"># See status</span>
+<span class="ck">kubectl describe pod</span> &lt;name&gt;             <span class="cmt"># Read EVENTS section!</span>
+<span class="ck">kubectl logs</span> &lt;name&gt;                     <span class="cmt"># Current logs</span>
+<span class="ck">kubectl logs</span> &lt;name&gt; <span class="kw">--previous</span>         <span class="cmt"># Before crash (MOST useful!)</span>
+<span class="ck">kubectl top pod</span> &lt;name&gt;                  <span class="cmt"># Resource usage (OOM?)`)}
+<div class="cs-sec"><h3>Common Causes</h3><ul>
+<li><strong>Wrong image/tag:</strong> Check Events for ImagePullError</li>
+<li><strong>OOMKilled:</strong> kubectl describe shows OOMKilled — increase memory limit</li>
+<li><strong>Missing env var:</strong> App exits because required config is absent</li>
+<li><strong>Liveness probe too aggressive:</strong> Increase initialDelaySeconds</li>
+<li><strong>Wrong command:</strong> Entrypoint doesn't exist in image</li>
+</ul></div>`},
+    {t:'🔄 Zero-Downtime Blue-Green',d:'Deploy new version with instant rollback using label switching.',c:'green',dur:'20 min',diff:'Intermediate',html:`<span class="mtag" style="background:rgba(54,217,136,.13);color:var(--green);border:1px solid rgba(54,217,136,.28)">Deployment Pattern</span><h2 class="mtit">🔄 Blue-Green Deployment</h2>
+${codeBlock('bash',`<span class="cmt"># 1. Deploy green alongside blue</span>
+<span class="ck">kubectl apply</span> -f green-deployment.yaml
+<span class="ck">kubectl rollout status</span> deployment/app-green
+
+<span class="cmt"># 2. Switch traffic instantly</span>
+<span class="ck">kubectl patch service</span> my-svc -p <span class="cs">'{"spec":{"selector":{"version":"green"}}}'</span>
+
+<span class="cmt"># 3. Problem? Switch back instantly</span>
+<span class="ck">kubectl patch service</span> my-svc -p <span class="cs">'{"spec":{"selector":{"version":"blue"}}}'</span>`)}`},
+    {t:'📈 Traffic Spike + HPA',d:'Configure autoscaling to handle 10x traffic gracefully.',c:'amber',dur:'25 min',diff:'Intermediate',html:`<span class="mtag tag-i">Scaling</span><h2 class="mtit">📈 Traffic Spike Response</h2>${codeBlock('yaml',`<span class="ck">apiVersion</span>: <span class="cv">autoscaling/v2</span>\n<span class="ck">kind</span>: <span class="cv">HorizontalPodAutoscaler</span>\n<span class="ck">spec</span>:\n  <span class="ck">minReplicas</span>: <span class="cv">2</span>\n  <span class="ck">maxReplicas</span>: <span class="cv">50</span>\n  <span class="ck">behavior</span>:\n    <span class="ck">scaleUp</span>: {<span class="ck">stabilizationWindowSeconds</span>: <span class="cv">30</span>}\n    <span class="ck">scaleDown</span>: {<span class="ck">stabilizationWindowSeconds</span>: <span class="cv">300</span>}`)}`},
+    {t:'🔐 Multi-Team RBAC',d:'Namespace isolation with proper access control for multiple teams.',c:'purple',dur:'30 min',diff:'Advanced',html:`<span class="mtag tag-a">Security</span><h2 class="mtit">🔐 Multi-Team RBAC Setup</h2>${codeBlock('bash',`<span class="ck">kubectl create namespace</span> team-backend\n<span class="ck">kubectl create rolebinding</span> backend-admin <span class="kw">--clusterrole</span>=admin <span class="kw">--group</span>=team-backend <span class="kw">-n</span> team-backend`)}`},
+    {t:'🌐 HTTPS with cert-manager',d:'Auto-renewing TLS certs via Let\'s Encrypt. Production HTTPS in 10 min.',c:'cyan',dur:'20 min',diff:'Intermediate',html:`<span class="mtag" style="background:rgba(45,224,208,.13);color:var(--cyan);border:1px solid rgba(45,224,208,.28)">Networking</span><h2 class="mtit">🌐 Auto HTTPS Setup</h2>${codeBlock('bash',`<span class="ck">kubectl apply</span> -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml`)}`},
+    {t:'🔍 Debug Node NotReady',d:'Worker node fails. Systematic investigation and recovery.',c:'red',dur:'20 min',diff:'Intermediate',html:`<span class="mtag" style="background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.28)">Troubleshooting</span><h2 class="mtit">🔍 Node NotReady</h2>${codeBlock('bash',`<span class="ck">kubectl describe node</span> &lt;node&gt;     <span class="cmt"># Check Conditions</span>\n<span class="cv">sudo systemctl status kubelet</span>    <span class="cmt"># On the node</span>\n<span class="cv">sudo journalctl -u kubelet -n 50</span> <span class="cmt"># kubelet logs\n</span><span class="cv">df -h</span>                            <span class="cmt"># Disk space check`)}`},
+  ];
+  const sl=document.getElementById('scen-list');sl.innerHTML='';
+  scenarios.forEach(s=>{
+    const el=document.createElement('div');el.className='scen';el.style.borderLeftColor=`var(--${s.c})`;
+    el.onclick=()=>{openM(s.html);addXP(5,'Scenario viewed');};
+    el.innerHTML=`<div class="scen-t">${s.t}<span style="font-size:.72rem;color:var(--txt3)">→ explore</span></div><div class="scen-d">${s.d}</div><div class="scen-meta"><span class="scen-tag">⏱ ${s.dur}</span><span class="scen-tag">${s.diff}</span></div>`;
+    sl.appendChild(el);
+  });
+}
+
+// ─── LABS ─────────────────────────────────────────────────
+function buildLabsList(){
+  const labs=[
+    {t:'Lab 1: Deploy Your First App',d:'Create a Deployment, expose it as a Service, and access it.',dur:'15 min',diff:'Beginner',icon:'🌱'},
+    {t:'Lab 2: Rolling Update',d:'Update an app image and watch the rolling update in action.',dur:'20 min',diff:'Beginner',icon:'🔄'},
+    {t:'Lab 3: Configure a Pod',d:'Use ConfigMaps and Secrets to configure your application.',dur:'25 min',diff:'Beginner',icon:'⚙️'},
+    {t:'Lab 4: Persistent Storage',d:'Add a PersistentVolumeClaim to a StatefulSet database.',dur:'30 min',diff:'Intermediate',icon:'💾'},
+    {t:'Lab 5: Set Up Ingress + TLS',d:'Deploy NGINX Ingress Controller and configure HTTPS.',dur:'35 min',diff:'Intermediate',icon:'🔐'},
+    {t:'Lab 6: Configure HPA',d:'Load test your app and watch it auto-scale under pressure.',dur:'30 min',diff:'Intermediate',icon:'📈'},
+    {t:'Lab 7: RBAC Deep Dive',d:'Create service accounts, roles, and test access control.',dur:'40 min',diff:'Advanced',icon:'🎫'},
+    {t:'Lab 8: Custom Operator',d:'Write a basic custom controller using controller-runtime.',dur:'60 min',diff:'Advanced',icon:'🕹️'},
+  ];
+  const ll=document.getElementById('lab-list');ll.innerHTML='';
+  labs.forEach(lab=>{
+    const el=document.createElement('div');el.className='lab';
+    const diffColor={Beginner:'var(--green)',Intermediate:'var(--amber)',Advanced:'var(--red)'}[lab.diff]||'var(--txt3)';
+    el.onclick=()=>{
+      openM(`<span class="mtag" style="background:rgba(45,224,208,.13);color:var(--cyan);border:1px solid rgba(45,224,208,.28)">Hands-On Lab</span><h2 class="mtit">${lab.icon} ${lab.t}</h2><p class="msub">${lab.d}</p><div class="hbox"><p>This is a guided lab. Click "Ask AI Tutor" to get a complete step-by-step walkthrough including all commands and expected output!</p></div><button class="btn-p" style="margin-top:1rem" onclick="closeM();gotoSec('aitutor');setTimeout(()=>{document.getElementById('ai-inp').value='Give me a complete step-by-step guide for: ${lab.t.replace(/'/g,"\\'")}';sendMsg();},400)">Start Lab with AI Guide →</button>`);
+      addXP(10,'Lab started');
+    };
+    el.innerHTML=`<div class="lab-t">${lab.icon} ${lab.t}</div><div class="lab-d">${lab.d}</div><div class="lab-meta"><span class="lab-tag">⏱ ${lab.dur}</span><span class="lab-tag" style="color:${diffColor};border-color:${diffColor}">${lab.diff}</span></div>`;
+    ll.appendChild(el);
+  });
+}
+
+// ─── YAML VALIDATOR ───────────────────────────────────────
+const YAML_SAMPLES={
+  pod:`apiVersion: v1\nkind: Pod\nmetadata:\n  name: my-pod\n  labels:\n    app: my-app\nspec:\n  containers:\n  - name: app\n    image: nginx:1.25\n    ports:\n    - containerPort: 80\n    resources:\n      requests:\n        memory: "64Mi"\n        cpu: "250m"\n      limits:\n        memory: "128Mi"\n        cpu: "500m"`,
+  deploy:`apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: my-app\n  template:\n    metadata:\n      labels:\n        app: my-app\n    spec:\n      containers:\n      - name: app\n        image: my-app:latest`,
+  svc:`apiVersion: v1\nkind: Service\nmetadata:\n  name: my-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: my-app\n  ports:\n  - port: 80\n    targetPort: 8080`,
+  bad:`apiVersion: v1\nkind: Pod\nmetadata:\n  name: bad-pod\nspec:\n  containers:\n  - name: app\n    image:\n  resources:\n    limits:\n      memory: invalid-value`,
+};
+function loadYamlSample(k){document.getElementById('yaml-inp').value=YAML_SAMPLES[k]||'';}
+function clearYaml(){document.getElementById('yaml-inp').value='';document.getElementById('yaml-result').className='yaml-result';}
+function validateYaml(){
+  const v=document.getElementById('yaml-inp').value.trim();
+  const r=document.getElementById('yaml-result');
+  if(!v){r.textContent='⚠️ Please paste some YAML first.';r.className='yaml-result show err';return;}
+  const issues=[];
+  if(!v.includes('apiVersion:'))issues.push('Missing required field: apiVersion');
+  if(!v.includes('kind:'))issues.push('Missing required field: kind');
+  if(!v.includes('metadata:'))issues.push('Missing required field: metadata');
+  if(v.includes('image:')&&v.match(/image:\s*\n/))issues.push('image field is empty — must specify an image');
+  if(v.match(/\t/))issues.push('Tabs detected — YAML requires spaces, not tabs');
+  if(v.includes('memory: invalid'))issues.push('Invalid memory value — use format like "128Mi" or "1Gi"');
+  if(v.includes(':latest'))issues.push('⚠️ Warning: Using :latest tag is not recommended in production');
+  if(issues.length){
+    r.innerHTML='❌ <strong>Issues Found:</strong><br>• '+issues.join('<br>• ');
+    r.className='yaml-result show err';
+  } else {
+    r.textContent='✅ YAML structure looks valid! Use "AI Review" for deeper analysis.';
+    r.className='yaml-result show ok';
+    localStorage.setItem('kube_yaml','1');addXP(5,'YAML validated');checkBadges();
+  }
+}
+async function aiReviewYaml(){
+  const v=document.getElementById('yaml-inp').value.trim();
+  if(!v){alert('Please paste some YAML first.');return;}
+  document.getElementById('ai-inp').value=`Review this Kubernetes YAML and provide security, performance, and best practice suggestions:\n\`\`\`yaml\n${v.substring(0,800)}\n\`\`\``;
+  gotoSec('aitutor');setTimeout(sendMsg,400);
+}
+
+// ─── CHEAT SHEET ──────────────────────────────────────────
+function buildCheatSheet(){
+  const cheat=[
+    {cat:'Cluster & Context',cmds:[{c:'kubectl cluster-info',d:'Cluster endpoints'},{c:'kubectl get nodes -o wide',d:'Nodes with IPs'},{c:'kubectl config get-contexts',d:'All contexts'},{c:'kubectl config use-context prod',d:'Switch context'}]},
+    {cat:'Pods',cmds:[{c:'kubectl get pods -A',d:'All pods all namespaces'},{c:'kubectl logs -f pod-name',d:'Stream logs'},{c:'kubectl exec -it pod -- bash',d:'Shell into container'},{c:'kubectl logs pod --previous',d:'Logs before crash'}]},
+    {cat:'Deployments',cmds:[{c:'kubectl rollout status deploy/app',d:'Watch rollout'},{c:'kubectl rollout undo deploy/app',d:'Rollback'},{c:'kubectl scale deploy/app --replicas=5',d:'Scale'},{c:'kubectl set image deploy/app c=img:v2',d:'Update image'}]},
+    {cat:'Debugging',cmds:[{c:'kubectl describe pod pod-name',d:'Full details + events'},{c:'kubectl get events --sort-by=.lastTimestamp',d:'Sorted events'},{c:'kubectl top pods -A',d:'Pod resource usage'},{c:'kubectl debug pod/p -it --image=busybox',d:'Debug sidecar'}]},
+    {cat:'Resources',cmds:[{c:'kubectl apply -f file.yaml',d:'Apply manifest'},{c:'kubectl delete -f file.yaml',d:'Delete from file'},{c:'kubectl get all -n ns',d:'All resources in namespace'},{c:'kubectl edit deploy/app',d:'Edit live resource'}]},
+    {cat:'Networking',cmds:[{c:'kubectl port-forward svc/app 8080:80',d:'Forward port'},{c:'kubectl get svc -A',d:'All services'},{c:'kubectl get ingress -A',d:'All ingresses'},{c:'kubectl get networkpolicies',d:'Network policies'}]},
+    {cat:'Storage',cmds:[{c:'kubectl get pv',d:'Persistent volumes'},{c:'kubectl get pvc -A',d:'All PVC claims'},{c:'kubectl get storageclass',d:'Storage classes'},{c:'kubectl describe pvc my-pvc',d:'PVC binding status'}]},
+    {cat:'Security',cmds:[{c:'kubectl auth can-i --list',d:'My permissions'},{c:'kubectl auth can-i get pods --as=jane',d:'Check as another user'},{c:'kubectl get roles -A',d:'All roles'},{c:'kubectl get secrets -A',d:'All secrets'}]},
+  ];
+  const cg=document.getElementById('cgrid');cg.innerHTML='';
+  cheat.forEach(c=>{
+    const card=document.createElement('div');card.className='cc';
+    card.innerHTML=`<div class="cc-cat">${c.cat}</div>${c.cmds.map(x=>`<code class="cmd" onclick="navigator.clipboard.writeText('${x.c}').then(()=>{this.style.color='var(--green)';setTimeout(()=>this.style.color='',1500)})" title="Click to copy">${x.c}</code><div class="cdesc">${x.d}</div>`).join('')}`;
+    cg.appendChild(card);
+  });
+}
+
+// ─── LEARNING PATH ────────────────────────────────────────
+function buildPath(){
+  const pathData=[
+    {w:'Week 1',t:'K8s Foundations',tp:'Pods, Namespaces, Labels, kubectl basics',s:'done'},
+    {w:'Week 2',t:'Core Workloads',tp:'Deployments, Services, ConfigMaps, Secrets',s:'done'},
+    {w:'Week 3',t:'Storage & State',tp:'PersistentVolumes, StatefulSets, StorageClass',s:'cur'},
+    {w:'Week 4',t:'Networking Deep Dive',tp:'Ingress, Network Policies, CoreDNS, CNI',s:'lck'},
+    {w:'Week 5',t:'Production Readiness',tp:'HPA, VPA, PodDisruptionBudgets, ResourceQuotas',s:'lck'},
+    {w:'Week 6',t:'Security',tp:'RBAC, Pod Security Standards, OPA, Vault',s:'lck'},
+    {w:'Week 7',t:'Observability',tp:'Prometheus, Grafana, Jaeger, distributed tracing',s:'lck'},
+    {w:'Week 8',t:'Advanced Patterns',tp:'Operators, CRDs, Helm, GitOps with ArgoCD',s:'lck'},
+  ];
+  const pi=document.getElementById('path-items');pi.innerHTML='';
+  pathData.forEach((p,i)=>{
+    const el=document.createElement('div');el.className='pi';
+    const sym=p.s==='done'?'✓':p.s==='cur'?'→':(i+1).toString();
+    el.innerHTML=`<div class="pdot2 ${p.s}">${sym}</div><div class="pc"><div class="pw">${p.w}</div><div class="pt">${p.t}</div><div class="ptop">${p.tp}</div></div>`;
+    pi.appendChild(el);
+  });
+}
+
+// ─── GLOSSARY ─────────────────────────────────────────────
+function buildGlossary(){
+  const terms=[
+    {t:'API Server',d:'The front-end for the Kubernetes control plane. All communication goes through it.'},
+    {t:'Cluster',d:'A set of machines (nodes) running Kubernetes, managed as a single system.'},
+    {t:'ConfigMap',d:'An API object to store non-confidential configuration data as key-value pairs.'},
+    {t:'Container',d:'A lightweight, portable, executable software package including code and dependencies.'},
+    {t:'CRD',d:'Custom Resource Definition — extends the Kubernetes API with new resource types.'},
+    {t:'DaemonSet',d:'Ensures a copy of a Pod runs on all (or selected) nodes in the cluster.'},
+    {t:'Deployment',d:'Manages stateless applications. Handles rolling updates, rollbacks, and scaling.'},
+    {t:'etcd',d:'Distributed key-value store used as Kubernetes\' backing store for all cluster data.'},
+    {t:'HPA',d:'Horizontal Pod Autoscaler — automatically scales pod count based on observed metrics.'},
+    {t:'Ingress',d:'Manages external HTTP/HTTPS access to services in a cluster via routing rules.'},
+    {t:'Job',d:'Creates one or more Pods to perform a task and tracks their successful completion.'},
+    {t:'kubelet',d:'An agent on each node that ensures containers described in PodSpecs are running.'},
+    {t:'kubectl',d:'Command-line tool for communicating with a Kubernetes cluster\'s API server.'},
+    {t:'kube-proxy',d:'Maintains network rules on nodes to allow communication to Pods from inside/outside.'},
+    {t:'Namespace',d:'A mechanism to isolate groups of resources within a single cluster.'},
+    {t:'Node',d:'A worker machine in Kubernetes. Can be a VM or physical machine.'},
+    {t:'Operator',d:'A software extension using CRDs to manage applications following Kubernetes principles.'},
+    {t:'PersistentVolume',d:'A piece of storage that has been provisioned by an admin or dynamically provisioned.'},
+    {t:'PersistentVolumeClaim',d:'A request for storage by a user that can be fulfilled by a PersistentVolume.'},
+    {t:'Pod',d:'The smallest and simplest Kubernetes object. Represents a running process in the cluster.'},
+    {t:'RBAC',d:'Role-Based Access Control — regulates access based on the roles of individual users.'},
+    {t:'ReplicaSet',d:'Maintains a stable set of replica Pods running at any given time.'},
+    {t:'Secret',d:'Stores sensitive information such as passwords, OAuth tokens, and SSH keys.'},
+    {t:'Service',d:'Exposes an application running on Pods as a network service with a stable endpoint.'},
+    {t:'ServiceAccount',d:'Provides an identity for processes running in a Pod to interact with the API.'},
+    {t:'StatefulSet',d:'Manages stateful applications. Pods get stable IDs and persistent storage.'},
+    {t:'StorageClass',d:'Describes the "class" of storage offered, enabling dynamic PV provisioning.'},
+    {t:'Taint',d:'Allows a node to repel a set of pods unless the pod has a matching toleration.'},
+    {t:'Toleration',d:'Applied to pods — allows scheduling on nodes with matching taints.'},
+  ];
+  const grid=document.getElementById('glos-grid');grid.innerHTML='';
+  terms.forEach(term=>{
+    const el=document.createElement('div');el.className='glos-item';el.dataset.term=term.t.toLowerCase();
+    el.innerHTML=`<div class="glos-term">${term.t}</div><div class="glos-def">${term.d}</div>`;
+    grid.appendChild(el);
+  });
+  // Alpha buttons
+  const alpha=document.getElementById('glos-alpha');alpha.innerHTML='';
+  const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  letters.forEach(l=>{
+    const btn=document.createElement('div');btn.className='alpha-btn';btn.textContent=l;
+    btn.onclick=()=>filterGlossary(l.toLowerCase());
+    alpha.appendChild(btn);
+  });
+}
+function filterGlossary(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('.glos-item').forEach(el=>{
+    el.classList.toggle('hidden',!el.dataset.term.includes(q)&&!el.textContent.toLowerCase().includes(q));
+  });
+}
+
+// ─── CHANGELOG ────────────────────────────────────────────
+function buildChangelog(){
+  const versions=[
+    {v:'1.31',date:'August 2024',features:['VolumeAttributesClass GA for dynamic storage modification','AppArmor support GA','New Kubernetes Image Registry moved to registry.k8s.io','Job success policy improvements','Improved node lifecycle manager']},
+    {v:'1.30',date:'April 2024',features:['Structured authentication config GA','Node log query GA','Pod lifecycle sleep action GA','Volume group snapshots alpha','Min domains in topology spread constraints GA']},
+    {v:'1.29',date:'December 2023',features:['ReadWriteOncePod PV access mode GA','KMS v2 encryption at rest GA','Node resource managers improvements','Sidecar containers alpha (game-changing!)','Load balancer IP mode alpha']},
+    {v:'1.28',date:'August 2023',features:['Retroactive Default StorageClass GA','Mixed version proxy alpha','NodeSwap beta (Swap memory for pods)','CRD validation ratcheting alpha','Job failure policy improvements']},
+    {v:'1.27',date:'April 2023',features:['Freeze k8s.gcr.io image registry','SeccompDefault GA','StatefulSet PVC auto-deletion GA','Mutable scheduling directives for Jobs GA','Container resource based pod autoscaling alpha']},
+  ];
+  const cl=document.getElementById('changelog-list');cl.innerHTML='';
+  versions.forEach(v=>{
+    const el=document.createElement('div');el.className='cl-item';
+    el.innerHTML=`<div class="cl-ver"><span class="cl-badge">v${v.v}</span><span class="cl-date">${v.date}</span></div><ul class="cl-features">${v.features.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+    cl.appendChild(el);
+  });
+}
+
+// ─── CASE STUDIES ─────────────────────────────────────────
+function buildCaseStudies(){
+  const cases=[
+    {logo:'🎵',co:'Spotify',d:'Manages 5000+ services across multiple clusters. Uses Helm for deployment and custom operators for stateful services.',stat:'5,000+ microservices'},
+    {logo:'🛒',co:'Shopify',d:'Migrated from bare metal to K8s. Reduced deployment time from 45 mins to under 2 minutes. Handles Black Friday at massive scale.',stat:'2-minute deployments'},
+    {logo:'🏠',co:'Airbnb',d:'Runs hundreds of services on Kubernetes. Built Kubernetes Job Server for ML model training at scale with auto-provisioned GPU nodes.',stat:'100s of services'},
+    {logo:'🎬',co:'Netflix',d:'Uses Titus (K8s-based) to run 3 million containers per week. Built Spinnaker (open-sourced) for multi-cloud CD on top of K8s.',stat:'3M containers/week'},
+    {logo:'📦',co:'Pinterest',d:'Manages 1,000+ microservices. Saved $20M+ by migrating to K8s. Uses Argo Workflows for ML pipeline orchestration.',stat:'$20M+ saved'},
+    {logo:'🚗',co:'Lyft',d:'Deploys to Kubernetes hundreds of times per day. Uses Istio service mesh for all inter-service communication and mTLS.',stat:'100s deploys/day'},
+    {logo:'💳',co:'Monzo',d:'UK bank running core banking on Kubernetes. 1,600+ microservices. Built Cashier (internal K8s access control) open-sourced.',stat:'1,600+ services'},
+    {logo:'🔍',co:'Datadog',d:'Dogfoods Kubernetes for their own monitoring platform. Has contributed extensively to K8s monitoring ecosystem — kube-state-metrics originated there.',stat:'Cluster monitoring pioneer'},
+  ];
+  const cg=document.getElementById('case-grid');cg.innerHTML='';
+  cases.forEach(c=>{
+    const el=document.createElement('div');el.className='case-card';
+    el.onclick=()=>{openM(`<h2 class="mtit">${c.logo} ${c.co}</h2><p class="msub">${c.d}</p><div class="hbox"><p><strong>Key Stat:</strong> ${c.stat}</p></div><button class="btn-s" style="margin-top:1rem;padding:8px 16px;font-size:.82rem" onclick="closeM();gotoSec('aitutor');setTimeout(()=>{document.getElementById('ai-inp').value='Tell me more about how ${c.co} uses Kubernetes in production';sendMsg();},400)">Ask AI More →</button>`);addXP(3,'Case study viewed');};
+    el.innerHTML=`<div class="case-logo">${c.logo}</div><div class="case-company">${c.co}</div><div class="case-desc">${c.d}</div><div class="case-stat">${c.stat}</div>`;
+    cg.appendChild(el);
+  });
+}
+
+// ─── CKA PREP ─────────────────────────────────────────────
+function buildCKA(){
+  const domains=[
+    {name:'Cluster Architecture, Installation & Config',pct:25,fill:'var(--blue)'},
+    {name:'Workloads & Scheduling',pct:15,fill:'var(--cyan)'},
+    {name:'Services & Networking',pct:20,fill:'var(--purple)'},
+    {name:'Storage',pct:10,fill:'var(--amber)'},
+    {name:'Troubleshooting',pct:30,fill:'var(--red)'},
+  ];
+  const dg=document.getElementById('exam-domains');dg.innerHTML='';
+  domains.forEach(d=>{
+    const el=document.createElement('div');el.className='exam-domain';
+    el.innerHTML=`<div class="ed-name">${d.name}</div><div class="ed-pct">${d.pct}% of exam</div><div class="ed-bar"><div class="ed-fill" style="width:${d.pct*4}%;background:${d.fill}"></div></div>`;
+    dg.appendChild(el);
+  });
+  const tips=[
+    '🚀 The exam is 100% hands-on in a live cluster — no multiple choice!',
+    '⚡ Use <code class="ic">kubectl explain</code> and <code class="ic">--dry-run=client -o yaml</code> constantly.',
+    '🔖 Bookmark the K8s docs — you can use them during the exam.',
+    '⏱ 2 hours for 15-20 tasks — spend max 8 mins per task, flag and move on.',
+    '💡 Always use <code class="ic">kubectl config use-context</code> at the start of each task.',
+    '🔧 Learn <code class="ic">kubectl imperative</code> commands — faster than writing YAML from scratch.',
+    '📌 Practice <code class="ic">jsonpath</code> and <code class="ic">--sort-by</code> for output questions.',
+  ];
+  const ct=document.getElementById('cka-tips');ct.innerHTML='';
+  tips.forEach(tip=>{
+    const el=document.createElement('div');
+    el.style.cssText='padding:.7rem 1rem;border-left:2px solid var(--blue);margin-bottom:.6rem;font-size:.88rem;color:var(--txt2);background:var(--sur);border-radius:0 8px 8px 0';
+    el.innerHTML=tip;ct.appendChild(el);
+  });
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────
+const ALL_QS=[
+  {q:'What is the smallest deployable unit in Kubernetes?',o:['Container','Pod','Node','Namespace'],a:1,c:'Fundamentals',e:'A Pod wraps containers that share the same network and storage.'},
+  {q:'Which component watches for unscheduled Pods and assigns them to nodes?',o:['kubelet','API Server','etcd','kube-scheduler'],a:3,c:'Architecture',e:'kube-scheduler scores every feasible node and assigns the Pod to the winner.'},
+  {q:'What does "kubectl rollout undo deployment/app" do?',o:['Deletes deployment','Rolls back to previous version','Pauses rollout','Scales to zero'],a:1,c:'Deployments',e:'Kubernetes keeps ReplicaSet history — undo reverts to the previous one.'},
+  {q:'Which Service type provisions a cloud load balancer?',o:['ClusterIP','NodePort','LoadBalancer','ExternalName'],a:2,c:'Networking',e:'LoadBalancer requests a real external LB from the cloud provider.'},
+  {q:'Where is all Kubernetes cluster state stored?',o:['API Server memory','Worker nodes','etcd','ConfigMaps'],a:2,c:'Architecture',e:'etcd is the ONLY persistent store. Lose it without backup = lose everything.'},
+  {q:'What is the default Service type?',o:['NodePort','LoadBalancer','ClusterIP','ExternalName'],a:2,c:'Networking',e:'ClusterIP creates a stable internal IP reachable only within the cluster.'},
+  {q:'A DaemonSet ensures...',o:['N replicas across cluster','One pod on every selected node','Pods restart after failure','Even pod distribution'],a:1,c:'Workloads',e:'DaemonSet = one pod per matching node. Perfect for log collectors and monitoring.'},
+  {q:'What does HPA stand for?',o:['High Performance Architecture','Horizontal Pod Autoscaler','Hosted Pod Application','Hybrid Pod Allocation'],a:1,c:'Scaling',e:'HPA scales pod replicas based on CPU, memory, or custom metrics.'},
+  {q:'Which command shows logs before a pod crash?',o:['kubectl logs pod','kubectl logs pod --tail=50','kubectl logs pod --previous','kubectl describe pod'],a:2,c:'Debugging',e:'--previous shows logs from the container\'s LAST run before it crashed.'},
+  {q:'Full Kubernetes DNS name for a service?',o:['service.cluster.local','service.namespace.svc.local','service.namespace.svc.cluster.local','namespace.service.k8s.local'],a:2,c:'Networking',e:'Full form: <service>.<namespace>.svc.cluster.local. Short form works within same namespace.'},
+  {q:'Which RBAC object grants permissions cluster-wide (not namespace-scoped)?',o:['Role','RoleBinding','ClusterRole','ServiceAccount'],a:2,c:'Security',e:'ClusterRole defines permissions across all namespaces or for cluster-scoped resources.'},
+  {q:'What is a Helm Chart?',o:['A K8s monitoring tool','A package of K8s resource templates','A CI/CD pipeline','A networking plugin'],a:1,c:'Helm',e:'A Chart is a Helm package — a collection of YAML templates with configurable values.'},
+  {q:'How many nodes does an etcd cluster need to tolerate 1 failure?',o:['2','3','4','5'],a:1,c:'etcd',e:'3 nodes required for 1-failure tolerance (needs majority quorum: 2/3). Always use odd numbers!'},
+  {q:'What does a CronJob\'s schedule "0 2 * * *" mean?',o:['Every 2 minutes','Every 2 hours','At 2 AM daily','At minute 0 of hour 2 on day 2'],a:2,c:'Workloads',e:'Cron format: minute hour day-of-month month day-of-week. "0 2 * * *" = 2:00 AM every day.'},
+  {q:'Which kubectl command tests if you have permission to perform an action?',o:['kubectl check','kubectl auth can-i','kubectl verify','kubectl permission'],a:1,c:'Security',e:'kubectl auth can-i get pods — returns yes/no. Use --as=user to check for others.'},
+];
+let qi=0,sc=0,qTimer,qMode='normal',qTimeLeft=30;
+function startQuiz(mode,btn){
+  qMode=mode;qi=0;sc=0;qTimer&&clearInterval(qTimer);
+  document.querySelectorAll('[id^=quiz-mode-]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderQuiz();
+}
+function renderQuiz(){
+  const q=ALL_QS[qi%ALL_QS.length];
+  const isChallenge=qMode==='challenge';
+  if(isChallenge){qTimeLeft=30;qTimer&&clearInterval(qTimer);qTimer=setInterval(()=>{qTimeLeft--;updateTimerRing();if(qTimeLeft<=0){clearInterval(qTimer);autoFail();}},1000);}
+  document.getElementById('quiz').innerHTML=`
+  <div class="qhdr">
+    <div style="font-weight:600">Q${qi+1} / ${ALL_QS.length}</div>
+    <div class="qprog"><div class="qfill" style="width:${((qi+1)/ALL_QS.length)*100}%"></div></div>
+    ${isChallenge?`<svg class="timer-ring" viewBox="0 0 50 50"><circle class="timer-track" cx="25" cy="25" r="20"/><circle class="timer-fill" id="timer-fill" cx="25" cy="25" r="20" stroke-dashoffset="0"/><text id="timer-txt" x="25" y="25" class="timer-txt">${qTimeLeft}</text></svg>`:''}
+    <div style="font-size:.85rem;color:var(--amber);font-weight:600">Score: ${sc}</div>
+  </div>
+  <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);margin-bottom:.5rem">${q.c}</div>
+  <div class="qq">${q.q}</div>
+  <div class="qopts">${q.o.map((o,i)=>`<button class="qopt" onclick="ansQ(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+  <div class="qfb" id="qfb"></div>
+  <button class="qnxt" id="qnxt" onclick="nextQ()">Next →</button>`;
+}
+function updateTimerRing(){
+  const fill=document.getElementById('timer-fill');const txt=document.getElementById('timer-txt');
+  if(!fill)return;
+  const pct=qTimeLeft/30;const offset=126*(1-pct);
+  fill.style.strokeDashoffset=offset;if(txt)txt.textContent=qTimeLeft;
+  if(qTimeLeft<=10&&fill)fill.style.stroke='var(--red)';
+}
+function autoFail(){
+  const q=ALL_QS[qi%ALL_QS.length];
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.qopt')[q.a].classList.add('correct');
+  const fb=document.getElementById('qfb');fb.textContent='⏰ Time\'s up! '+q.e;fb.className='qfb on ng';
+  document.getElementById('qnxt').className='qnxt on';
+}
+function ansQ(i){
+  if(qTimer)clearInterval(qTimer);
+  const q=ALL_QS[qi%ALL_QS.length];
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('qfb');
+  if(i===q.a){
+    document.querySelectorAll('.qopt')[i].classList.add('correct');sc+=10;
+    fb.textContent='✅ Correct! '+q.e;fb.className='qfb on ok';addXP(10,'Quiz question correct');
+    if(sc===ALL_QS.length*10)localStorage.setItem('kube_perfect','1');
+  } else {
+    document.querySelectorAll('.qopt')[i].classList.add('wrong');
+    document.querySelectorAll('.qopt')[q.a].classList.add('correct');
+    fb.textContent='❌ '+q.e;fb.className='qfb on ng';
+  }
+  document.getElementById('qnxt').className='qnxt on';
+  checkBadges();
+}
+function nextQ(){
+  qi++;
+  if(qi>=ALL_QS.length){
+    const msgs=['Keep going! Review and try again 💪','Good start! Getting there 📚','Solid! You know K8s well 🚀','Great work! You\'re an expert ⭐','PERFECT! Kubernetes Master! 🏆'];
+    document.getElementById('quiz').innerHTML=`<div class="score-end"><div style="font-size:2.8rem;margin-bottom:.3rem">🎉</div><div class="score-big">${sc} / ${ALL_QS.length*10}</div><div style="color:var(--txt2);margin:.8rem 0">${msgs[Math.min(Math.floor(sc/(ALL_QS.length)),4)]}</div><button class="btn-p" onclick="qi=0;sc=0;renderQuiz()">Try Again</button></div>`;
+    addXP(20,'Quiz completed');checkBadges();updateLeaderboard();
+  } else {renderQuiz();}
+}
+async function startAIQuiz(){
+  const topic=TOPICS[Math.floor(Math.random()*TOPICS.length)].n;
+  document.getElementById('ai-inp').value=`Generate 3 multiple-choice quiz questions about Kubernetes ${topic}. For each question: state the question, list 4 options (A-D), mark the correct answer, and give a brief explanation. Make them practical and exam-level.`;
+  gotoSec('aitutor');setTimeout(sendMsg,300);
+}
+
+// ─── LEADERBOARD ──────────────────────────────────────────
+function updateLeaderboard(){
+  const myName=localStorage.getItem('kube_name')||'You';
+  const fakeScores=[
+    {name:'k8s_ninja',score:4850,streak:23},
+    {name:'cloud_guru',score:3920,streak:15},
+    {name:'devops_pro',score:3100,streak:18},
+    {name:'container_king',score:2650,streak:10},
+    {name:myName,score:S.xp,streak:S.streak,me:true},
+    {name:'helm_master',score:1830,streak:7},
+    {name:'pod_wizard',score:1200,streak:4},
+  ].sort((a,b)=>b.score-a.score).slice(0,8);
+  const medals=['🥇','🥈','🥉'];
+  const t=document.getElementById('lb-table');
+  t.innerHTML=`<thead><tr><th>Rank</th><th>Name</th><th>XP Score</th><th>Streak</th></tr></thead><tbody>${fakeScores.map((s,i)=>`<tr${s.me?' class="lb-me"':''}><td class="lb-rank ${i<3?['gold','silver','bronze'][i]:''}">${medals[i]||i+1}</td><td class="lb-name">${s.me?'<strong>'+s.name+' (you)</strong>':s.name}</td><td class="lb-score">${s.score.toLocaleString()}</td><td>${s.streak}🔥</td></tr>`).join('')}</tbody>`;
+}
+
+// ─── AI TUTOR ─────────────────────────────────────────────
+function buildSuggestions(){
+  const SUGS=['What is a Pod?','How does a Deployment work?','Explain etcd and why it matters','What are the 4 Service types?','How does HPA autoscaling work?','Explain RBAC with examples'];
+  const w=document.getElementById('sugs');w.innerHTML='';
+  SUGS.forEach(s=>{
+    const b=document.createElement('button');b.className='sg';b.textContent=s;
+    b.onclick=()=>{document.getElementById('ai-inp').value=s;sendMsg();};
+    w.appendChild(b);
+  });
+}
+function setAIMode(mode,btn){
+  S.aiMode=mode;
+  document.querySelectorAll('.ai-mode').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const prompts={tutor:'',quiz:'Quiz me on Kubernetes! Start with a question.',debug:'I have a Kubernetes issue. Ask me what\'s happening and help me debug it step by step.',review:'I\'ll paste some YAML. Review it for security, performance, and best practice issues.',interview:'Give me a tough Kubernetes interview question and then evaluate my answer.'};
+  if(prompts[mode])document.getElementById('ai-inp').value=prompts[mode];
+}
+const MODE_SYSTEMS={
+  tutor:'You are KubeAI, an expert Kubernetes tutor with 20 years of experience. Explain concepts clearly with examples. Use **bold** for key terms. Include practical YAML/bash examples in code blocks. Mention common pitfalls. Be friendly and encouraging.',
+  quiz:'You are a Kubernetes quiz master. Ask challenging but fair questions one at a time. After the user answers, tell them if they\'re right or wrong and explain why. Then ask the next question.',
+  debug:'You are a Kubernetes debugging expert. Help diagnose issues systematically. Ask clarifying questions. Provide kubectl commands to run. Think step by step like a senior SRE.',
+  review:'You are a Kubernetes security and best practices expert. Review YAML manifests for: security vulnerabilities, missing resource limits, probe configuration, best practice violations. Be specific and actionable.',
+  interview:'You are a Kubernetes interview coach for senior engineering roles. Ask tough, scenario-based questions. Evaluate answers honestly. Cover architecture, debugging, scaling, security, and production operations.',
+};
+let chatHistory=[];
+async function sendMsg(){
+  const inp=document.getElementById('ai-inp');const msg=inp.value.trim();
+  if(!msg)return;inp.value='';
+  const chat=document.getElementById('chat');
+  chat.innerHTML+=`<div class="msg mu"><div class="bub bub-u">${esc(msg)}</div></div>`;
+  const tid=Date.now();
+  chat.innerHTML+=`<div class="msg" id="t${tid}"><div class="av-sm">⎈</div><div class="bub bub-ai"><div class="typ"><span></span><span></span><span></span></div></div></div>`;
+  chat.scrollTop=chat.scrollHeight;
+  document.getElementById('ai-btn').disabled=true;
+  chatHistory.push({role:'user',content:msg});
+  if(chatHistory.length>12)chatHistory=chatHistory.slice(-12);
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:MODE_SYSTEMS[S.aiMode]||MODE_SYSTEMS.tutor,messages:chatHistory})
+    });
+    const d=await r.json();
+    const reply=(d.content&&d.content[0]?.text)||'Sorry, something went wrong. Please try again!';
+    chatHistory.push({role:'assistant',content:reply});
+    document.getElementById(`t${tid}`)?.remove();
+    const el=document.createElement('div');el.className='msg';
+    el.innerHTML=`<div class="av-sm">⎈</div><div class="bub bub-ai">${fmtReply(reply)}</div>`;
+    chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
+    addXP(2,'AI conversation');localStorage.setItem('kube_ai_asked','1');checkBadges();
+  }catch(e){
+    document.getElementById(`t${tid}`)?.remove();
+    const el=document.createElement('div');el.className='msg';
+    el.innerHTML=`<div class="av-sm">⎈</div><div class="bub bub-ai" style="color:var(--red)">⚠️ Connection error. Check your internet and try again. Meanwhile, explore the Topics and Cheat Sheet sections!</div>`;
+    chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
+  }
+  document.getElementById('ai-btn').disabled=false;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('ai-inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+});
+
+// ─── VOICE INPUT ──────────────────────────────────────────
+let mediaRec=null,isRecording=false;
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Voice input not supported in this browser. Try Chrome!');return;
+  }
+  if(isRecording){isRecording=false;mediaRec?.stop();document.getElementById('mic-btn').classList.remove('recording');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  mediaRec=new SR();mediaRec.lang='en-US';mediaRec.interimResults=false;
+  mediaRec.onresult=e=>{
+    document.getElementById('ai-inp').value=e.results[0][0].transcript;
+    isRecording=false;document.getElementById('mic-btn').classList.remove('recording');
+    sendMsg();
+  };
+  mediaRec.onerror=()=>{isRecording=false;document.getElementById('mic-btn').classList.remove('recording');};
+  mediaRec.start();isRecording=true;document.getElementById('mic-btn').classList.add('recording');
+}
+
+// ─── AI REPLY FORMATTING ──────────────────────────────────
+function fmtReply(t){
+  t=t.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,lang,code)=>`<code class="r-code">${esc(code.trim())}</code>`);
+  t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/`([^`\n]+)`/g,'<span class="r-ic">$1</span>');
+  t=t.replace(/^### (.*)/gm,'<div class="r-h3">$1</div>');
+  t=t.replace(/^## (.*)/gm,'<div class="r-h3" style="font-size:.95rem">$1</div>');
+  t=t.replace(/^[-•] (.*)/gm,'• $1');
+  t=t.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  return t;
+}
+
+// ─── MOBILE NAV ───────────────────────────────────────────
+document.querySelectorAll('#mob-nav li').forEach(li=>{
+  li.addEventListener('click',function(){document.querySelectorAll('#mob-nav li').forEach(l=>l.classList.remove('active'));this.classList.add('active');});
+});
+</script>
+</body>
+</html>
